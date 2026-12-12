@@ -107,7 +107,7 @@
     <link rel="stylesheet" href="<?php echo base_url("assets/css/demo/nifty-demo.min.css") ?>">
     <link rel="stylesheet" href="<?php echo base_url("assets/css/demo/nifty-demo-icons.min.css") ?>">
     <!-- End layout styles -->
-    <link rel="shortcut icon" href="<?php echo base_url("assets/img/favicon.ico") ?>">
+    <link rel="icon" href="<?= esc(base_url('favicon.ico')) ?>?v=lotara">
     <script>
         base_url = "<?php echo base_url(); ?>";
     </script>

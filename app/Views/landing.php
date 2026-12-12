@@ -15,7 +15,7 @@ $asset = static function ($p) { return esc(base_url($p), 'attr'); };
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Portal Sistem Akuntabilitas Kinerja Instansi Pemerintah Kabupaten Lombok Utara.">
 <title>PORTAL SAKIP LOTARA</title>
-<link rel="icon" href="<?= $asset('assets/landing/images/favicon.png') ?>">
+<link rel="icon" href="<?= $asset('favicon.ico') ?>?v=lotara">
 <link rel="stylesheet" href="<?= $asset('assets/landing/css/lotara-home.css') ?>">
 <link rel="stylesheet" href="<?= $asset('assets/landing/css/lotara-font.css') ?>">
 </head>
