@@ -1,0 +1,188 @@
+$(document).ready(function () {
+    var periodeMulai = $("#periode_mulai").val();
+    var periodeSelesai = $("#periode_selesai").val();
+    var periodeCurrent = $("#periode_current").val();
+    var semesterCurrent = $("#semester_current").val();
+    $('#modalFormRenstra').on('hidden.bs.modal', function (e) {
+        $("#modalFormRenstra form")[0].reset();
+
+        $('#modalFormRenstra form [name="id_detail_renstra"]').val("");
+        $('#modalFormRenstra form [name="id_kinerja_renstra"]').val("");
+        $('#modalFormRenstra form [name="id_parent"]').val("");
+        $('#modalFormRenstra form [name="id_semester"]').val("");
+
+        $("#modalFormRenstra .modal-title").html("Tambah Sasaran");
+    });
+    $('#modalFormRenstra form').submit(function (e) {
+        e.preventDefault();
+        var formData = new FormData($('#modalFormRenstra form')[0]);
+        $("#modalFormRenstra button").prop("disabled", true);
+        $.ajax({
+            url: base_url + "renstra/capaian/kegiatan/savecapaian",
+            type: "post",
+            processData: false,
+            contentType: false,
+            data: formData,
+            success: function (response) {
+                if(response.type == 'success') {
+                    $("#modalFormRenstra").modal("hide");
+                    toastr.success('Berhasil', response.message, {showMethod: "slideDown", progressBar: "true"});
+                    dTable[currentTahun][currentSemester].ajax.reload();
+                }else{
+                    toastr.error('Terjadi Kegagalan', response.message, {showMethod: "slideDown", progressBar: "true"});
+                }
+            },
+            complete: function () {
+                $("#modalFormRenstra button").prop("disabled", false);
+            }
+        })
+    });
+    var currentTahun = periodeCurrent;
+    var currentSemester = semesterCurrent;
+    $(".nav-tabs-tahun li").click(function (){
+        var tahun = $(this).data("tahun");
+        var semester = $(".tab-pane-tahun[data-tahun='"+tahun+"']").find(".tab-pane-semester.active").data("semester");
+        currentTahun = tahun;
+        currentSemester = semester;
+        initTable(tahun, semester);
+    });
+    $(".nav-tabs-semester li").click(function (e){
+        e.preventDefault();
+        $(this).tab('show');
+        var semester = $(this).data("semester");
+        currentSemester = semester;
+        initTable(currentTahun, semester);
+    });
+
+    var dTable = {};
+    for(var i=periodeMulai; i<=periodeSelesai; i++){
+        dTable[i] = {};
+    }
+    initTable(currentTahun, currentSemester);
+
+    function initTable (tahun,semester) {
+        if (dTable[tahun] && dTable[tahun][semester] != null) {
+            dTable[tahun][semester].draw();
+            return;
+        }
+        var tableMisiGroupColumn = 1;
+        dTable[tahun][semester] = $('#tableMisi'+tahun+""+semester).DataTable({
+            ajax: {
+                url : base_url + "renstra/capaian/kegiatan/gridindikator",
+                type: "post",
+                data: function (param) {
+                    return $.extend( {}, param, {"tahun":tahun, "id_semester": semester});
+                }
+            },
+            autoWidth: false,
+            columns: [
+                {
+                    data: "urut",
+                    class:'text-center',
+                    width: "60px",
+                },
+                {
+                    data: "uraian_parent",
+                    width: "60px",
+                },
+                {
+                    data: "uraian",
+                    orderable: false,
+                    render: function (data, type, row){
+                        return row.uraian;
+                    }
+                },
+                {
+                    data: "satuan",
+                    width: "100px",
+                    class: "text-center"
+                },
+                {
+                    data: "target_renstra",
+                    width: "100px",
+                    class: "text-right",
+                    render: function (data, type, row){
+                        return row.target_renstra ? row.target_renstra : "-";
+                    }
+                },
+                {
+                    data: "target_renstra_triwulan",
+                    width: "100px",
+                    class: "text-right",
+                    render: function (data, type, row){
+                        return row.target_renstra_triwulan ? row.target_renstra_triwulan : "-";
+                    }
+                },
+                {
+                    data: "realisasi_renstra",
+                    width: "100px",
+                    class: "text-right",
+                    render: function (data, type, row){
+                        return row.realisasi_renstra && row.target_renstra_triwulan ?
+                            (parseFloat(row.target_renstra_triwulan) > parseFloat(row.realisasi_renstra) ? row.realisasi_renstra + "<i class='fa fa-arrow-down text-danger'></i>" :
+                                (parseFloat(row.target_renstra_triwulan) < parseFloat(row.realisasi_renstra) ? row.realisasi_renstra + "<i class='fa fa-arrow-up text-success'></i>" : row.realisasi_renstra)) : (row.realisasi_renstra ? row.realisasi_renstra : "-");
+                    }
+                },
+                {
+                    data: null,
+                    width: "100px",
+                    class: "text-right",
+                    render: function (data, type, row){
+                        return row.realisasi_renstra ? (((row.realisasi_renstra/row.target_renstra_triwulan) * 100).toFixed(2) + "%") : "-";
+                    }
+                },
+                {
+                    data: null,
+                    width: "80px",
+                    class:'text-center',
+                    render: function (data, type, row) {
+                        return "" +
+                            (row.is_aktif_parent == '1' ? "<button class='btn btn-xs btn-pure btn-success btn-edit-capaian' data-toggle='tooltip' title='Edit Capaian Indikator Kinerja'><i class='icon wb-pencil'></i></button>" : "");
+                    }
+                }
+            ],
+            columnDefs: [
+                { visible: false, targets: tableMisiGroupColumn }
+            ],
+            order: [[ tableMisiGroupColumn, 'asc' ]],
+            drawCallback: function (settings) {
+                //group row
+                var api = this.api();
+                var rows = api.rows( {page:'current'} ).nodes();
+                var last=null;
+
+                api.column(tableMisiGroupColumn, {page:'current'} ).data().each( function ( group, i ) {
+                    if ( last !== group ) {
+                        var tahun = $(rows).parents(".tab-pane-tahun").data('tahun');
+                        var semester = $(rows).parents(".tab-pane-semester").data('semester');
+                        var data = dTable[tahun][semester].row( $(rows).eq( i ) ).data();
+                        $(rows).eq( i ).before(
+                            '<tr class="group '+(data.is_aktif_parent == '1' ? 'bg-green-100' : "bg-grey-100")+'" style="border-top: 3px solid #000!important;">' +
+                            '<th colspan="8" style="vertical-align: middle;"><h5 class="m-0">Kegiatan : <span style="font-weight: 600">'+group+'</span></h5></th>' +
+                            '</tr>'
+                        );
+                        last = group;
+                    }
+                });
+
+                $("[data-toggle='tooltip']").tooltip();
+            }
+        });
+    }
+
+    $(document).on("click", ".btn-edit-capaian", function () {
+        var data = dTable[currentTahun][currentSemester].row( $(this).parents("tr") ).data();
+
+        $('#modalFormRenstra form [name="id_detail_renstra"]').val(data.id_detail_renstra);
+        $('#modalFormRenstra form [name="id_kinerja_renstra"]').val(data.id_kinerja_renstra_triwulan ? data.id_kinerja_renstra_triwulan : "");
+        $('#modalFormRenstra form [name="id_parent"]').val(data.id_kinerja_renstra);
+        $('#modalFormRenstra form [name="id_semester"]').val(currentSemester);
+        $('#modalFormRenstra form [name="uraian"]').val(data.uraian);
+        $('#modalFormRenstra form [name="target_renstra"]').val(data.target_renstra_triwulan);
+        $('#modalFormRenstra form [name="realisasi_renstra"]').val(data.realisasi_renstra ? data.realisasi_renstra : "");
+        $('#modalFormRenstra form [name="catatan_realisasi"]').val(data.catatan_realisasi ? data.catatan_realisasi : "");
+
+        $("#modalFormRenstra .modal-title").html("Edit Capaian Indikator Kinerja Triwulan - " + currentSemester);
+        $('#modalFormRenstra').modal("show");
+    });
+});

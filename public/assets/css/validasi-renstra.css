@@ -1,0 +1,157 @@
+.renstra-summary {
+    margin-bottom: 22px;
+    overflow: hidden;
+    border: 1px solid #dce5ef;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 4px 16px rgba(35, 60, 92, .08);
+}
+
+.renstra-summary-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 20px clamp(16px, 3vw, 30px);
+    background: linear-gradient(110deg, #203650, #315678);
+    color: #fff;
+}
+
+.renstra-summary-header h2 {
+    margin: 0;
+    color: inherit;
+    font-size: clamp(19px, 2vw, 27px);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.renstra-status {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: #e9f0f8;
+    color: #243e58;
+    font-weight: 700;
+}
+
+.renstra-status--disetujui {
+    background: #d8f3e5;
+    color: #15563a;
+}
+
+.renstra-status--diajukan {
+    background: #fff1c9;
+    color: #6a490a;
+}
+
+.renstra-status--dikembalikan {
+    background: #fde6e3;
+    color: #812d25;
+}
+
+.renstra-summary-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    align-items: start;
+    gap: 16px 24px;
+    padding: 20px clamp(16px, 3vw, 30px);
+    color: #29405a;
+}
+
+.renstra-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(85px, .48fr);
+    gap: 10px;
+    width: 100%;
+    max-width: 480px;
+}
+
+.renstra-filters label,
+.renstra-review-dates dt {
+    color: #4c6076;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.renstra-filters .form-control {
+    min-height: 40px;
+    border-color: #cbd8e5;
+    border-radius: 7px;
+    color: #233c58;
+}
+
+.renstra-filters .form-control:focus-visible {
+    outline: 2px solid #336e9d;
+    outline-offset: 2px;
+}
+
+.renstra-review-info,
+.renstra-review-note {
+    padding: 12px 15px;
+    border-radius: 8px;
+    background: #f1f6fa;
+}
+
+.renstra-lock {
+    margin: 0;
+    color: #2b4e72;
+}
+
+.renstra-lock i {
+    margin-right: 5px;
+}
+
+.renstra-review-dates {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    margin: 0;
+}
+
+.renstra-lock + .renstra-review-dates {
+    margin-top: 9px;
+}
+
+.renstra-review-dates dd {
+    margin: 0;
+    color: #253e58;
+    font-variant-numeric: tabular-nums;
+}
+
+.renstra-review-note,
+.renstra-reopen,
+.renstra-summary-actions {
+    grid-column: 1 / -1;
+}
+
+.renstra-review-note {
+    border-left: 3px solid #5888ae;
+    overflow-wrap: anywhere;
+}
+
+.renstra-review-note h3 {
+    margin: 0 0 5px;
+    color: #304e6a;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.renstra-review-note p {
+    margin: 0;
+}
+
+.renstra-summary-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+@media (max-width: 767px) {
+    .renstra-summary-body {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
