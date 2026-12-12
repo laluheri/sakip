@@ -262,6 +262,9 @@ trait RequestTrait
 			$filter = FILTER_DEFAULT;
 		}
 
+		// PHP 8.1 and later require an integer or array for filter options.
+		$flags = $flags ?? 0;
+
 		// Return all values when $index is null
 		if (is_null($index))
 		{

@@ -66,6 +66,37 @@ $asset = static function ($p) { return esc(base_url($p), 'attr'); };
  </form>
  <?php endif; ?>
  <?php if ($units): ?>
+ <?php
+ $chartUnits = array_slice($units, 0, 10);
+ $chartScores = array_map(static function ($unit): float {
+     return (float) str_replace(',', '', $unit->total_rata ?? 0);
+ }, $chartUnits);
+ $chartMin = min(0, ...$chartScores);
+ $chartMax = max(100, ...$chartScores);
+ $chartRange = $chartMax - $chartMin;
+ ?>
+ <figure class="ranking-chart">
+  <figcaption>
+   <strong>Grafik Peringkat OPD</strong>
+   <span><?= count($chartUnits) === count($units) ? 'Skor rata-rata kinerja' : '10 OPD teratas berdasarkan skor rata-rata kinerja' ?></span>
+  </figcaption>
+  <ol class="ranking-chart-list">
+   <?php foreach ($chartUnits as $index => $unit): ?>
+    <?php
+    $score = $chartScores[$index];
+    $barStart = (min(0, $score) - $chartMin) / $chartRange * 100;
+    $barWidth = abs($score) / $chartRange * 100;
+    ?>
+    <li class="ranking-chart-row">
+     <span class="ranking-chart-unit"><?= esc($unit->unit) ?></span>
+     <span class="ranking-chart-track" aria-hidden="true">
+      <span style="left:<?= number_format($barStart, 4, '.', '') ?>%;width:<?= number_format($barWidth, 4, '.', '') ?>%"></span>
+     </span>
+     <strong class="ranking-chart-score"><?= $fmt($score) ?></strong>
+    </li>
+   <?php endforeach; ?>
+  </ol>
+ </figure>
  <div class="reports" id="reports" tabindex="0" aria-label="Kartu kinerja perangkat daerah">
  <?php foreach ($units as $i => $u): ?>
  <article class="report"><div class="report-top"><span>PERANGKAT DAERAH</span><b><?= str_pad((string)($i+1),2,'0',STR_PAD_LEFT) ?></b></div><h3><?= esc($u->unit) ?></h3><div class="report-score"><span>Skor rata-rata kinerja</span><strong><?= $fmt($u->total_rata ?? 0) ?></strong></div><div class="bar" aria-hidden="true"><i style="width:<?= max(0,min(100,(float)str_replace(',','',$u->total_rata ?? 0))) ?>%"></i></div><div class="report-breakdown"><div><span>Program</span><b><?= $fmt($u->rata_inter ?? 0) ?></b></div><div><span>Kegiatan</span><b><?= $fmt($u->rata_immediate ?? 0) ?></b></div><div><span>Subkegiatan</span><b><?= $fmt($u->rata_kinerja ?? 0) ?></b></div></div></article>
