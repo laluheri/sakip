@@ -1,0 +1,12 @@
+# Hostinger deploys the repository into public_html.
+Options -Indexes
+RewriteEngine On
+
+# Keep repository metadata, configuration and private code outside public routes.
+RewriteRule "(^|/)\.(?!well-known(?:/|$))" - [F,L,NC]
+RewriteRule ^(?:app|system|vendor|writable|composer\.json|composer\.lock|env|spark|phpunit\.xml\.dist)(?:/|$) - [F,L,NC]
+
+# Leave certificate validation and internal public rewrites alone.
+RewriteRule ^(?:\.well-known|public)(?:/|$) - [L]
+RewriteRule ^$ public/index.php [L]
+RewriteRule ^(.*)$ public/$1 [L]
