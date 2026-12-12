@@ -37,7 +37,8 @@ class ValidasiRealisasi extends BaseController
         $validation = $scope ? $model->status($scope) : null;
         $changed = $validation && $validation->versi_data !== $model::version($figures);
         $reviewer = (int) $user->id_role === Planning::ROLE;
-        $this->show('sakip/validasi_realisasi', compact('user', 'unit', 'periods', 'period', 'year', 'month', 'figures', 'validation', 'changed', 'reviewer'));
+        $data = compact('user', 'unit', 'periods', 'period', 'year', 'month', 'figures', 'validation', 'changed', 'reviewer');
+        $this->show('sakip/validasi_realisasi', $data);
     }
 
     public function ajukan()
