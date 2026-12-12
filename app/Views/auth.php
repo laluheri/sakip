@@ -6,14 +6,14 @@
 <meta name="description" content="Masuk ke Portal SAKIP Kabupaten Lombok Utara.">
 <title>Masuk | SAKIP LOTARA</title>
 <link rel="icon" href="<?= esc(base_url('favicon.ico')) ?>?v=lotara">
-<link rel="stylesheet" href="/assets/landing/css/lotara-login.css">
-<link rel="stylesheet" href="/assets/landing/css/lotara-font.css">
+<link rel="stylesheet" href="<?= esc(base_url('assets/landing/css/lotara-login.css'), 'attr') ?>">
+<link rel="stylesheet" href="<?= esc(base_url('assets/landing/css/lotara-font.css'), 'attr') ?>">
 </head>
 <body>
 <main class="login-shell">
     <section class="identity" aria-label="Tentang SAKIP Lombok Utara">
         <a class="brand" href="/">
-            <span class="brand-emblem"><img src="/assets/img/logo_lotara.png" alt="Lambang Kabupaten Lombok Utara"></span>
+            <span class="brand-emblem"><img src="<?= esc(base_url('assets/img/logo_lotara.png'), 'attr') ?>" alt="Lambang Kabupaten Lombok Utara"></span>
             <span><span class="brand-region">PEMERINTAH KABUPATEN LOMBOK UTARA</span><strong>SAKIP <em>LOTARA</em></strong><small>Bagian Organisasi Sekretariat Daerah</small></span>
         </a>
         <div class="identity-content">

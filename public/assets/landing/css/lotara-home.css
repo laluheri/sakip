@@ -90,3 +90,85 @@
     }
 }
 
+
+.ranking-chart {
+    margin: 0 0 24px;
+    padding: clamp(14px, 3vw, 26px);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--white);
+}
+
+.ranking-chart figcaption strong {
+    display: block;
+    color: var(--forest);
+    font-size: 18px;
+}
+
+.ranking-chart figcaption span {
+    color: var(--muted);
+}
+
+.ranking-chart-list {
+    margin: 16px 0 0;
+    padding-inline-start: 28px;
+    list-style: decimal;
+}
+
+.ranking-chart-list li + li {
+    margin-top: 10px;
+}
+
+.ranking-chart-row::marker {
+    color: var(--green);
+    font-weight: 700;
+}
+
+.ranking-chart-row > span,
+.ranking-chart-score {
+    vertical-align: middle;
+}
+
+.ranking-chart-unit {
+    display: inline-block;
+    width: 35%;
+    padding-inline-end: 12px;
+    overflow-wrap: anywhere;
+}
+
+.ranking-chart-track {
+    position: relative;
+    display: inline-block;
+    width: calc(65% - 90px);
+    height: 12px;
+    overflow: hidden;
+    border-radius: 6px;
+    background: var(--paper);
+}
+
+.ranking-chart-track > span {
+    position: absolute;
+    inset-block: 0;
+    border-radius: inherit;
+    background: var(--green);
+}
+
+.ranking-chart-score {
+    display: inline-block;
+    width: 76px;
+    padding-inline-start: 8px;
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 650px) {
+    .ranking-chart-unit {
+        display: block;
+        width: auto;
+        padding: 0;
+    }
+
+    .ranking-chart-track {
+        width: calc(100% - 90px);
+    }
+}
