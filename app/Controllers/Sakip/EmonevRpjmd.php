@@ -10,15 +10,26 @@ class EmonevRpjmd extends BaseController
 {
     public function index()
     {
+        return $this->showReport(false);
+    }
+
+    public function renstra()
+    {
+        return $this->showReport(true);
+    }
+
+    private function showReport(bool $isRenstra)
+    {
         $user = session()->get('user');
         if (!$user) {
             return redirect()->to(base_url('auth'));
         }
         if ((int) ($user->id_role ?? 0) !== 1) {
-            return $this->response->setStatusCode(403)->setBody('Akses E-Monev RPJMD memerlukan akun admin SAKIP.');
+            return $this->response->setStatusCode(403)->setBody('Akses E-Monev memerlukan akun admin SAKIP.');
         }
 
-        $periods = array_filter((new RenstraModel())->getRenstraPeriode(), static function ($period) {
+        $plans = new RenstraModel();
+        $periods = array_filter($plans->getRenstraPeriode(), static function ($period) {
             return (int) $period->periode_mulai > 0 && (int) $period->periode_selesai >= (int) $period->periode_mulai;
         });
         usort($periods, static function ($first, $second) {
@@ -44,14 +55,30 @@ class EmonevRpjmd extends BaseController
         $quarter = in_array($requestedQuarter, ['1', '2', '3', '4'], true)
             ? (int) $requestedQuarter : (int) ceil((int) date('n') / 3);
 
+        $units = $isRenstra ? $plans->findUnit(['kategori_unit' => 'opd']) : [];
+        $unitId = null;
+        if ($isRenstra) {
+            $this->addPlugins(self::$PLUGINS_SELECT2);
+            $requestedUnit = $this->request->getGet('unit');
+            foreach ($units as $unit) {
+                if ((string) $unit->id_unit === $requestedUnit) {
+                    $unitId = $requestedUnit;
+                    break;
+                }
+            }
+        }
         $data = [
+            'isRenstra' => $isRenstra,
+            'units' => $units,
+            'unitId' => $unitId,
             'user' => $user,
             'periods' => $periods,
             'period' => $period,
             'years' => $years,
             'year' => $year,
             'quarter' => $quarter,
-            'rows' => $period ? (new EmonevRpjmdModel())->report($period->id_renstra, $year, $quarter) : [],
+            'rows' => $period && (!$isRenstra || $unitId !== null)
+                ? (new EmonevRpjmdModel())->report($period->id_renstra, $year, $quarter, $unitId) : [],
         ];
         $this->show('sakip/emonev_rpjmd', $data);
     }

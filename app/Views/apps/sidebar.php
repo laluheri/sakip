@@ -258,10 +258,15 @@
                         <?php if ((int) ($_SESSION['user']->id_role ?? 0) === 1): ?>
                         <li class="list-divider"></li>
                         <li>
-                            <a href="<?= base_url('sakip/emonev-rpjmd') ?>">
+                            <a href="#">
                                 <i class="demo-pli-file"></i>
-                                <span class="menu-title menu-txt">E-Monev RPJMD</span>
+                                <span class="menu-title menu-txt">E-Monev</span>
+                                <i class="arrow"></i>
                             </a>
+                            <ul class="collapse">
+                                <li><a href="/sakip/emonev-rpjmd">RPJMD</a></li>
+                                <li><a href="/sakip/emonev-renstra">Renstra</a></li>
+                            </ul>
                         </li>
                         <li class="list-divider"></li>
                         <li>

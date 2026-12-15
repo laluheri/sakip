@@ -1,6 +1,8 @@
 <?php
 $quarters = [1 => 'I · Januari–Maret', 2 => 'II · April–Juni', 3 => 'III · Juli–September', 4 => 'IV · Oktober–Desember'];
-$kinds = ['TJ' => 'Tujuan RPJMD', 'SS' => 'Sasaran RPJMD', 'PR' => 'Program OPD'];
+$plan = $isRenstra ? 'Renstra' : 'RPJMD';
+$kinds = ['TJ' => 'Tujuan ' . $plan, 'SS' => 'Sasaran ' . $plan, 'PR' => 'Program OPD',
+    'KG' => 'Kegiatan', 'SK' => 'Subkegiatan'];
 $annual = $quarter === 4;
 $number = static function ($value, $digits = 2) {
     return $value === null ? '–' : number_format((float) $value, $digits, ',', '.');
@@ -16,18 +18,18 @@ $percent = static function ($value) use ($number) {
 };
 ?>
 <div id="page-head">
-    <div id="page-title"><h1 class="page-header">E-Monev RPJMD</h1></div>
+    <div id="page-title"><h1 class="page-header">E-Monev <?= $plan ?></h1></div>
 </div>
 <div id="page-content">
 <?php if (!$period): ?>
-    <p class="alert alert-info">Belum ada periode RPJMD yang tersedia.</p>
+    <p class="alert alert-info">Belum ada periode <?= $plan ?> yang tersedia.</p>
 <?php else: ?>
     <section class="panel">
         <div class="panel-heading"><h2 class="panel-title">Periode Pelaporan</h2></div>
-        <form id="emonev-filters" class="panel-body" method="get" action="<?= esc(base_url('sakip/emonev-rpjmd'), 'attr') ?>">
+        <form id="emonev-filters" class="panel-body" method="get">
             <div class="row">
-                <div class="form-group col-sm-4">
-                    <label for="emonev-period">Periode RPJMD</label>
+                <div class="form-group col-sm-<?= $isRenstra ? 3 : 4 ?>">
+                    <label for="emonev-period">Periode <?= $plan ?></label>
                     <select class="form-control" id="emonev-period" name="periode">
                         <?php foreach ($periods as $option): ?>
                             <option value="<?= esc($option->id_renstra, 'attr') ?>" data-start="<?= (int) $option->periode_mulai ?>" data-end="<?= (int) $option->periode_selesai ?>"<?= $option->id_renstra === $period->id_renstra ? ' selected' : '' ?>>
@@ -36,7 +38,7 @@ $percent = static function ($value) use ($number) {
                         <?php endforeach; ?>
                     </select>
                 </div>
-                <div class="form-group col-sm-4">
+                <div class="form-group col-sm-<?= $isRenstra ? 3 : 4 ?>">
                     <label for="emonev-year">Tahun</label>
                     <select class="form-control" id="emonev-year" name="tahun">
                         <?php foreach ($years as $option): ?>
@@ -44,7 +46,7 @@ $percent = static function ($value) use ($number) {
                         <?php endforeach; ?>
                     </select>
                 </div>
-                <div class="form-group col-sm-4">
+                <div class="form-group col-sm-<?= $isRenstra ? 3 : 4 ?>">
                     <label for="emonev-quarter">Triwulan</label>
                     <select class="form-control" id="emonev-quarter" name="triwulan">
                         <?php foreach ($quarters as $value => $label): ?>
@@ -52,21 +54,35 @@ $percent = static function ($value) use ($number) {
                         <?php endforeach; ?>
                     </select>
                 </div>
+                <?php if ($isRenstra): ?>
+                <div class="form-group col-sm-3">
+                    <label for="emonev-unit">Perangkat Daerah</label>
+                    <select class="form-control" id="emonev-unit" name="unit">
+                        <option value="">Pilih perangkat daerah</option>
+                        <?php foreach ($units as $unit): ?>
+                            <option value="<?= esc($unit->id_unit, 'attr') ?>"<?= (string) $unit->id_unit === $unitId ? ' selected' : '' ?>><?= esc($unit->unit) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <?php endif; ?>
             </div>
+            <noscript><button type="submit" class="btn btn-primary">Tampilkan</button></noscript>
         </form>
     </section>
     <section class="panel">
         <div class="panel-heading"><h2 class="panel-title">Capaian Kinerja dan Realisasi Anggaran <?= $year ?></h2></div>
         <div class="panel-body">
-            <p>Tanda (–) menunjukkan nilai belum tersedia atau persentase belum dapat dihitung.</p>
-            <?php if (!$rows): ?>
-                <p>Belum ada matriks RPJMD untuk periode yang dipilih.</p>
+            <?php if ($isRenstra && $unitId === null): ?>
+                <p class="alert alert-info">Pilih perangkat daerah untuk menampilkan capaian Renstra.</p>
+            <?php elseif (!$rows): ?>
+                <p>Belum ada matriks <?= $plan ?> untuk periode yang dipilih.</p>
             <?php else: ?>
-                <div class="table-responsive" tabindex="0" aria-label="Tabel E-Monev RPJMD">
+                <p>Tanda (–) menunjukkan nilai belum tersedia atau persentase belum dapat dihitung.</p>
+                <div class="table-responsive" tabindex="0" aria-label="Tabel E-Monev <?= $plan ?>">
                     <table class="table table-bordered table-striped">
                         <thead>
                             <tr>
-                                <th scope="col" rowspan="2">Matriks RPJMD</th>
+                                <th scope="col" rowspan="2">Matriks <?= $plan ?></th>
                                 <th scope="col" rowspan="2">Indikator</th>
                                 <th scope="colgroup" colspan="3">Kinerja Triwulan <?= $quarter ?></th>
                                 <th scope="colgroup" colspan="3">Anggaran Triwulan <?= $quarter ?></th>
@@ -158,6 +174,26 @@ emonevPeriod.addEventListener('change', function () {
         year.add(new Option(value, value, false, value === next));
     }
 });
+<?php if ($isRenstra): ?>
+document.addEventListener('DOMContentLoaded', function () {
+    const unit = document.getElementById('emonev-unit');
+    if (!window.jQuery?.fn.select2) return;
+
+    const field = jQuery(unit.parentElement);
+    jQuery(unit).select2({
+        width: '100%',
+        dropdownParent: field,
+        minimumResultsForSearch: 0,
+        language: {noResults: () => 'Nama perangkat daerah tidak ditemukan.'}
+    }).on('select2:open', function () {
+        field.find('.select2-search__field')
+            .attr({placeholder: 'Cari nama perangkat daerah…', 'aria-label': 'Cari nama perangkat daerah'})
+            .trigger('focus');
+    }).on('select2:select', function () {
+        emonevFilters.requestSubmit();
+    });
+});
+<?php endif; ?>
 emonevFilters.addEventListener('change', function (event) {
     if (event.target.matches('select')) {
         emonevFilters.requestSubmit();

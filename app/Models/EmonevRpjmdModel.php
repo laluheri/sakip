@@ -6,14 +6,19 @@ use CodeIgniter\Model;
 
 class EmonevRpjmdModel extends Model
 {
-    public function report(string $period, int $year, int $quarter): array
+    public function report(string $period, int $year, int $quarter, ?string $unitId = null): array
     {
-        $details = $this->db->table('renstra_detail d')
+        $isRenstra = $unitId !== null;
+        $query = $this->db->table('renstra_detail d')
             ->select('d.id_detail_renstra AS id, d.id_parent, d.id_rpjmd, d.is_rpjmd, d.kategori, d.uraian,
                 d.satuan, d.is_min, d.konsolidasi, u.keterangan AS unit, u.kategori AS kategori_unit')
             ->join('m_unit u', 'u.id_unit = d.id_unit')
             ->where('d.id_renstra', $period)->where('d.is_aktif', 1)
-            ->whereIn('d.kategori', ['TJ', 'IT', 'SS', 'IK', 'PR', 'IP', 'KG', 'SK'])
+            ->whereIn('d.kategori', ['TJ', 'IT', 'SS', 'IK', 'PR', 'IP', 'KG', 'SK', 'IG', 'IS']);
+        if ($isRenstra) {
+            $query->where('d.id_unit', $unitId)->where('u.is_aktif', 1);
+        }
+        $details = $query
             ->orderBy('u.kategori', 'DESC')->orderBy('u.keterangan')->orderBy('d.kode_urut')->orderBy('d.urut')
             ->get()->getResult();
 
@@ -33,20 +38,29 @@ class EmonevRpjmdModel extends Model
         $indicatorIds = [];
         $budgetIds = [];
         foreach ($details as $detail) {
-            $isRegional = $detail->kategori_unit === 'pemda' && (int) $detail->is_rpjmd === 1
-                && in_array($detail->kategori, ['TJ', 'SS'], true);
-            $goal = $byId[$detail->id_parent] ?? null;
-            $isProgram = $detail->kategori === 'PR'
-                && ((int) $detail->is_rpjmd === 1 || isset($linkedGoals[$goal->id_parent ?? '']));
-            if (!$isRegional && !$isProgram) {
-                continue;
+            if ($isRenstra) {
+                if (!in_array($detail->kategori, ['TJ', 'SS', 'PR', 'KG', 'SK'], true)) {
+                    continue;
+                }
+            } else {
+                $isRegional = $detail->kategori_unit === 'pemda' && (int) $detail->is_rpjmd === 1
+                    && in_array($detail->kategori, ['TJ', 'SS'], true);
+                $goal = $byId[$detail->id_parent] ?? null;
+                $isProgram = $detail->kategori === 'PR'
+                    && ((int) $detail->is_rpjmd === 1 || isset($linkedGoals[$goal->id_parent ?? '']));
+                if (!$isRegional && !$isProgram) {
+                    continue;
+                }
             }
             $indicators = [];
             $subactivities = [];
             foreach ($children[$detail->id] ?? [] as $child) {
-                if (in_array($child->kategori, ['IT', 'IK', 'IP'], true)) {
+                if (in_array($child->kategori, ['IT', 'IK', 'IP', 'IG', 'IS'], true)) {
                     $indicators[] = $child;
                     $indicatorIds[] = $child->id;
+                }
+                if ($isRenstra && $child->kategori === 'SK') {
+                    $subactivities[] = $child->id;
                 }
                 if ($child->kategori === 'KG') {
                     foreach ($children[$child->id] ?? [] as $subactivity) {
@@ -62,7 +76,7 @@ class EmonevRpjmdModel extends Model
             }
             $rows[] = ['detail' => $detail, 'indicators' => $indicators, 'subactivities' => $subactivities];
         }
-        $performance = $this->performance($indicatorIds, $year, $quarter);
+        $performance = $this->performance($indicatorIds, $year, $quarter, $isRenstra);
         $budgets = $this->budgets($budgetIds, $period, $year, $quarter);
         foreach ($rows as &$row) {
             $row['budget'] = $this->rollUpBudget($budgets, $row['subactivities'], $row['detail']->id);
@@ -90,7 +104,7 @@ class EmonevRpjmdModel extends Model
         return $rows;
     }
 
-    private function performance(array $ids, int $year, int $quarter): array
+    private function performance(array $ids, int $year, int $quarter, bool $isRenstra): array
     {
         if (!$ids) {
             return [];
@@ -105,7 +119,7 @@ class EmonevRpjmdModel extends Model
         foreach ($records as $record) {
             $annual = $record->id_semester === null;
             $metrics[$record->id_detail_renstra][$annual ? 'annual' : 'quarter'] = [
-                'target' => $annual ? ($record->target_rpjmd ?? $record->target_renstra) : $record->target_renstra,
+                'target' => $annual && !$isRenstra ? ($record->target_rpjmd ?? $record->target_renstra) : $record->target_renstra,
                 'actual' => $record->realisasi_renstra,
                 'note' => $record->catatan_realisasi,
             ];
