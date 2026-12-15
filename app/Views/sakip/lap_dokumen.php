@@ -22,7 +22,7 @@
 
 <div id="page-content">
     <?php if ((int) ($_SESSION['user']->id_role ?? 0) === 1): ?>
-        <p class="alert alert-info">PDF aktif berkategori LKjIP atau PK otomatis tampil di halaman utama. Unggah hanya berkas yang sudah ditandatangani dan siap dipublikasikan.</p>
+        <p class="alert alert-info">Dokumen aktif otomatis tampil di halaman utama, kecuali LHE. Aktifkan hanya berkas yang siap dipublikasikan.</p>
     <?php endif; ?>
     <input type="hidden" id="id_tmp_unit" value="<?php echo ((isset($id_unit) && !empty($id_unit))?$id_unit:'P010');?>">
     <input type="hidden" id="id_tmp_renstra" value="<?= esc($visi->id_renstra ?? '') ?>">
@@ -178,12 +178,13 @@
                     <div class="form-group">
                         <label class="col-xs-12" for="example-text-input">Pilih File </label>
                         <div class="col-sm-12">
-                            <input name="upload" type="file" />
-                            <small>Note: Maksimum ukuran file 3M (pdf, png, jpg).</small>
+                            <input name="upload" type="file" accept=".pdf,.png,.jpg,.jpeg,.gif" />
+                            <small>Format berkas yang didukung: PDF, PNG, JPG, JPEG, dan GIF.</small>
                         </div>
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Aktif?</label>
+                        <p class="help-block">Dokumen aktif akan tampil di beranda. LHE tetap untuk penggunaan internal.</p>
                         <div class="mb-2">
                             <label class="form-check custom-icon mb-0 checked-opacity-75">
                                 <input type="checkbox" class="form-check-input" name="is_aktif" value="1">

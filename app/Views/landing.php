@@ -18,7 +18,9 @@ $asset = static function ($p) { return esc(base_url($p), 'attr'); };
 <link rel="icon" href="<?= $asset('favicon.ico') ?>?v=lotara">
 <link rel="stylesheet" href="<?= $asset('assets/landing/css/lotara-home.css') ?>">
 <link rel="stylesheet" href="/assets/landing/css/lotara-font.css">
-<style>#document-filters label,#document-filters select{min-width:0;max-width:100%}</style></head>
+<style>#document-filters label,#document-filters select{min-width:0;max-width:100%}
+#document-filters select[data-field="year"]{height:46px;border-color:#b4cebe;color:var(--forest)}
+</style></head>
 <body>
 <header class="topbar">
  <div class="shell navigation">
@@ -107,9 +109,9 @@ $asset = static function ($p) { return esc(base_url($p), 'attr'); };
 </section>
 <?php include __DIR__ . '/bagan_publik.php'; ?>
 <section id="dokumen-publik" class="shell section">
- <h2>Unduh LKjIP dan PK</h2>
- <p>Unduh PDF Laporan Kinerja Instansi Pemerintah dan Perjanjian Kinerja.</p>
- <?php if (!empty($publicDocuments)): ?>
+ <h2>Unduh Dokumen</h2>
+ <p>Pilih perangkat daerah, jenis dokumen, atau tahun untuk menemukan berkas yang Anda perlukan.</p>
+ <?php if (!empty($publicDocuments) || !empty($documentTypes)): ?>
  <?php
  $documentUnits = array_column($publicDocuments, 'unit', 'id_unit');
  natcasesort($documentUnits);
@@ -117,22 +119,24 @@ $asset = static function ($p) { return esc(base_url($p), 'attr'); };
  rsort($documentYears, SORT_NUMERIC);
  ?>
  <div class="ranking-filter" id="document-filters" role="group" aria-label="Filter dokumen">
-  <label>Perangkat Daerah
-   <select data-field="unit">
+  <div class="bagan-unit-field">
+   <label for="document-unit">Perangkat Daerah</label>
+   <select id="document-unit" data-field="unit">
     <option value="">Semua perangkat daerah</option>
-    <?php foreach ($documentUnits as $id => $unit): ?>
-    <option value="<?= esc((string) $id, 'attr') ?>"><?= esc($unit) ?></option>
+    <?php foreach ($documentUnits as $key => $option): ?>
+    <option value="<?= esc((string) $key, 'attr') ?>"><?= esc($option) ?></option>
     <?php endforeach; ?>
    </select>
-  </label>
-  <label>Jenis Dokumen
-   <select data-field="type">
-    <option value="">Semua jenis</option>
-    <?php foreach (\App\Models\LaporanPublikModel::TYPES as $key => $label): ?>
-    <option value="<?= esc($key, 'attr') ?>"><?= esc($label) ?></option>
+  </div>
+  <div class="bagan-unit-field">
+   <label for="document-type">Jenis Dokumen</label>
+   <select id="document-type" data-field="type">
+    <option value="">Semua jenis dokumen</option>
+    <?php foreach ($documentTypes as $key => $option): ?>
+    <option value="<?= esc((string) $key, 'attr') ?>"><?= esc($option) ?></option>
     <?php endforeach; ?>
    </select>
-  </label>
+  </div>
   <label>Tahun
    <select data-field="year">
     <option value="">Semua tahun</option>
@@ -144,22 +148,22 @@ $asset = static function ($p) { return esc(base_url($p), 'attr'); };
  </div>
  <p id="document-empty" class="empty" role="status" hidden>Belum ada dokumen yang sesuai dengan filter.</p>
  <div class="table-scroll">
-  <table id="document-table" aria-label="Dokumen LKjIP dan PK">
-   <thead><tr><th scope="col">Perangkat Daerah</th><th scope="col">Jenis</th><th scope="col">Tahun</th><th scope="col">Unduhan</th></tr></thead>
+  <table id="document-table" aria-label="Dokumen kinerja perangkat daerah">
+   <thead><tr><th scope="col">Perangkat Daerah</th><th scope="col">Judul Dokumen</th><th scope="col">Jenis Dokumen</th><th scope="col">Tahun</th><th scope="col">Unduhan</th></tr></thead>
    <tbody>
    <?php foreach ($publicDocuments as $document): ?>
-    <?php $type = \App\Models\LaporanPublikModel::TYPES[$document->jenis]; ?>
-    <tr data-unit="<?= esc($document->id_unit, 'attr') ?>" data-type="<?= esc($document->jenis, 'attr') ?>" data-year="<?= (int) $document->tahun ?>">
+    <?php $type = $document->category; $title = trim($document->judul_dokumen ?? '') ?: $type; ?>
+    <tr data-unit="<?= esc((string) $document->id_unit, 'attr') ?>" data-type="<?= esc($document->jenis, 'attr') ?>" data-year="<?= (int) $document->tahun ?>">
      <th scope="row"><?= esc($document->unit) ?></th>
-     <td><?= esc($type) ?></td><td><?= (int) $document->tahun ?></td>
-     <td><a class="button primary" href="<?= $asset($document->download) ?>" aria-label="<?= esc('Unduh ' . $type . ' ' . $document->unit . ' ' . $document->tahun, 'attr') ?>">Unduh PDF</a></td>
+     <td><?= esc($title) ?></td><td><?= esc($type) ?></td><td><?= (int) $document->tahun ?></td>
+     <td><a class="button primary" href="<?= esc('/' . $document->download, 'attr') ?>" aria-label="<?= esc('Unduh ' . $title . ' ' . $document->unit . ' ' . $document->tahun, 'attr') ?>">Unduh <?= esc($document->format) ?></a></td>
     </tr>
    <?php endforeach; ?>
    </tbody>
   </table>
  </div>
  <?php else: ?>
- <p class="empty">Belum ada LKjIP atau PK yang diterbitkan.</p>
+ <p class="empty">Belum ada dokumen yang diterbitkan.</p>
  <?php endif; ?>
 </section>
 <section id="layanan" class="service-bg"><div class="shell section"><span class="kicker">LAYANAN DIGITAL</span><h2>Satu portal, berbagai layanan kinerja</h2><div class="services">
@@ -199,18 +203,34 @@ $asset = static function ($p) { return esc(base_url($p), 'attr'); };
 (function(){
  const documentFilters = document.getElementById('document-filters');
  if (documentFilters) {
-   const fields = [...documentFilters.querySelectorAll('select')];
+   const fields = [...documentFilters.querySelectorAll('[data-field]')];
    const documents = [...document.querySelectorAll('#document-table tbody tr')];
    const empty = document.getElementById('document-empty');
    const filterDocuments = function () {
+     const filters = fields.map(field => [field.dataset.field, field.value]);
      let matches = 0;
      for (const row of documents) {
-       const visible = fields.every(field => !field.value || row.dataset[field.dataset.field] === field.value);
+       const visible = filters.every(([key, value]) => !value || row.dataset[key] === value);
        row.hidden = !visible;
        if (visible) matches++;
      }
      empty.hidden = matches > 0;
    };
+   document.addEventListener('DOMContentLoaded', () => {
+     if (!window.jQuery?.fn.select2) return;
+     for (const select of documentFilters.querySelectorAll('.bagan-unit-field select')) {
+       const field = jQuery(select.parentElement);
+       const name = select.dataset.field === 'unit' ? 'nama perangkat daerah' : 'jenis dokumen';
+       jQuery(select).select2({
+         width: '100%', dropdownParent: field, minimumResultsForSearch: 0,
+         language: {noResults: () => 'Tidak ditemukan ' + name + ' yang sesuai.'}
+       }).on('change', filterDocuments).on('select2:open', () => {
+         field.find('.select2-search__field').attr({
+           placeholder: 'Cari ' + name + '…', 'aria-label': 'Cari ' + name
+         }).trigger('focus');
+       });
+     }
+   });
    documentFilters.addEventListener('change', filterDocuments);
    filterDocuments();
  }

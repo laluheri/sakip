@@ -94,25 +94,28 @@ class LaporanPublik extends BaseController
         if (!is_file($path) || !is_readable($path)) {
             throw PageNotFoundException::forPageNotFound();
         }
-        return $this->downloadPdf($document, $path);
+        return $this->downloadFile($document, $path);
     }
 
     public function unduhDokumen(string $id)
     {
         $model = new LaporanPublikModel();
-        $document = $model->existingDocuments($id)[0] ?? null;
+        $document = $model->publicDocuments($id)[0] ?? null;
         $path = $document ? $model->existingPath($document->path_dokumen) : null;
         if (!$path) {
             throw PageNotFoundException::forPageNotFound();
         }
-        return $this->downloadPdf($document, $path);
+        return $this->downloadFile($document, $path);
     }
 
-    private function downloadPdf(object $document, string $path)
+    private function downloadFile(object $document, string $path)
     {
         $unit = preg_replace('/[^a-zA-Z0-9_-]/', '-', $document->id_unit);
+        $category = $document->category ?? LaporanPublikModel::TYPES[$document->jenis];
+        $name = preg_replace('/[^a-zA-Z0-9_-]+/', '-', $category);
+        $extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
         return $this->response->download($path, null, true)
-            ->setFileName(LaporanPublikModel::TYPES[$document->jenis] . '-' . $document->tahun . '-' . $unit . '.pdf')
+            ->setFileName($name . '-' . $document->tahun . '-' . $unit . '.' . $extension)
             ->setHeader('X-Content-Type-Options', 'nosniff')
             ->setHeader('Cache-Control', 'no-cache, must-revalidate');
     }

@@ -63,8 +63,10 @@ class Home extends BaseController
         }
         $cacheKey = 'sakip_public_home_v2_'.$year.'_'.sha1((string) $periodId);
         $cached = $this->cache->get($cacheKey);
-        $documents = (new \App\Models\LaporanPublikModel())->homeDocuments();
+        $reports = new \App\Models\LaporanPublikModel();
+        $documents = $reports->homeDocuments();
         $publicData = ['publicDocuments' => $documents, 'visitorStats' => $this->visitorStats()];
+        $publicData['documentTypes'] = $reports->publicCategories();
         $publicData['baganUnits'] = $baganUnits;
         if (is_array($cached)) {
             return view('landing', $cached + $publicData);

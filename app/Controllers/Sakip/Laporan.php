@@ -1007,16 +1007,15 @@ class Laporan extends BaseController
         $data['user_id'] = $_SESSION['user']->id_user;
         $data['last_update'] = date("Y-m-d h:i:s");
         if(!isset($data['is_aktif'])) $data['is_aktif']=0;
+        // Preserve the stored path on edits and prevent same-name uploads replacing another document.
+        unset($data['path_dokumen']);
         if(!empty($_FILES) && isset($_FILES['upload']) && !empty($_FILES['upload']['name'])) {
-            $results = do_uploaded_file("dokumen/".date("Y")."/".date("m"), "upload", "");
+            $results = do_uploaded_file("dokumen/".date("Y")."/".date("m"), "upload", "", bin2hex(random_bytes(16)));
 
             if($results['status']){
                 $data["path_dokumen"] = "uploads/" . $results['file_loc'];
             }else{
-                $data["error"] = array("message"=>$results['reason']);
-
-                if(empty($data['path_dokumen'])) $data['path_dokumen'] = $data['path_dokumen'];
-                else echo json_encode($data['error']);exit;
+                return json_encode(['status' => false, 'message' => $results['reason']]);
             }
         }
 
