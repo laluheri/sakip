@@ -76,6 +76,7 @@
 .bagan-unit-field .select2-results__option[aria-selected]:hover,
 .bagan-unit-field .select2-results__option--highlighted[aria-selected]{background:#153e2b;color:#fff}
 #bagan select{display:block;width:100%;margin-top:5px;font-weight:400;text-overflow:ellipsis}
+#bagan-status:empty{display:none}
 #bagan-status,#bagan-info{color:var(--muted);margin:14px 0}
 #bagan-tree{max-height:65vh;overflow:auto;overscroll-behavior:contain}
 #bagan-tree details,#bagan-tree article{margin:6px 0}
@@ -125,4 +126,4 @@
 <script defer src="/assets/vendors/d3-orgchart/d3.v7.min.js"></script>
 <script defer src="/assets/vendors/d3-orgchart/d3-org-chart@2.js"></script>
 <script defer src="/assets/vendors/d3-orgchart/d3-flextree.js"></script>
-<script defer src="/assets/landing/bagan-publik.js"></script>
+<script defer src="/assets/landing/bagan-publik.js?v=2"></script>

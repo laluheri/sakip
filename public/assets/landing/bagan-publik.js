@@ -196,9 +196,9 @@
      graph.hidden = true;
      if (!tree.children.length) render(records);
    }
-   status.textContent = records.length+' simpul. '+(isGraph
+   status.textContent = isGraph
      ? 'Geser atau perbesar bagan. Pilih kartu untuk melihat rincian indikator.'
-     : graphMode ? 'Bagan tidak dapat dimuat. Tampilan daftar tetap tersedia.' : 'Pilih cabang untuk membuka atau menutup rinciannya.');
+     : graphMode ? 'Bagan tidak dapat dimuat. Tampilan daftar tetap tersedia.' : '';
  }
  views.forEach(btn=>btn.onclick=()=>{
    graphMode = btn.dataset.view === 'graph';
