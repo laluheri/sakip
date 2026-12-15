@@ -9,6 +9,7 @@ use Config\Services;
 
 class LaporanPublik extends BaseController
 {
+    public const UPLOAD_ENABLED = false;
     private const MAX_BYTES = 15 * 1024 * 1024;
 
     public function index()
@@ -149,6 +150,9 @@ class LaporanPublik extends BaseController
 
     private function checkAccess()
     {
+        if (!self::UPLOAD_ENABLED) {
+            return $this->response->setStatusCode(404)->setBody('Menu unggah laporan publik sementara dinonaktifkan.');
+        }
         $user = session()->get('user');
         if (!$user) {
             return redirect()->to(base_url('auth'));

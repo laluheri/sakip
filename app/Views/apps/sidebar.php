@@ -243,7 +243,7 @@
                                 <li><a href="<?php echo base_url('sakip/laporan/lkjip') ?>">LKJIP</a></li>
                                 <li><a href="<?php echo base_url('sakip/laporan/pk') ?>">PK</a></li>
                                 <li><a href="<?php echo base_url('sakip/laporan/dokumen') ?>">Dokumen</a></li>
-                                <?php if ((int) ($_SESSION['user']->id_role ?? 0) === 1): ?>
+                                <?php if (\App\Controllers\LaporanPublik::UPLOAD_ENABLED && (int) ($_SESSION['user']->id_role ?? 0) === 1): ?>
                                 <li><a href="<?= base_url('sakip/laporan-publik') ?>">Unggah LKjIP dan PK Publik</a></li>
                                 <?php endif; ?>
                                <!-- <li><a href="<?php //echo base_url('sakip/laporan/evaluasi/program') ?>">Evaluasi Program/Kegiatan</a></li>-->
