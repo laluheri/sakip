@@ -16,7 +16,7 @@ class BaganPublikModel extends Model
             $pemda = $unit->kategori === 'pemda';
             $query = $this->db->table('renstra_detail d')
                 ->select('d.id_detail_renstra AS id, d.id_parent AS parent, d.id_rpjmd, d.kategori,
-                    d.uraian, k.uraian AS jenis, k.is_indikator, u.keterangan AS unit')
+                    d.kode_urut, d.urut, d.satuan, d.uraian, k.uraian AS jenis, k.is_indikator, u.keterangan AS unit')
                 ->join('m_kategori_renstra k', 'k.kategori = d.kategori')
                 ->join('m_unit u', 'u.id_unit = d.id_unit')
                 ->where(['d.is_aktif' => 1, 'u.is_aktif' => 1, 'd.id_renstra' => $period])
@@ -37,6 +37,19 @@ class BaganPublikModel extends Model
         }
 
         // Only expose display text and relative positions, never full records.
+        $targets = [];
+        $indicatorIds = array_column(array_filter($rows, static function ($row) {
+            return !empty($row->is_indikator);
+        }), 'id');
+        if ($indicatorIds) {
+            $annual = $this->db->table('renstra_kinerja')
+                ->select('id_detail_renstra, tahun, target_renstra')
+                ->whereIn('id_detail_renstra', $indicatorIds)
+                ->where('id_semester', null)->orderBy('tahun')->get()->getResult();
+            foreach ($annual as $item) {
+                $targets[$item->id_detail_renstra][$item->tahun] = $item->target_renstra;
+            }
+        }
         $positions = [];
         $nodes = [];
         foreach ($rows as $row) {
@@ -47,13 +60,23 @@ class BaganPublikModel extends Model
                 'title' => $this->plain($row->uraian),
                 'unit' => $this->plain($row->unit ?? ''),
                 'indicators' => empty($row->indikator) ? [] : [$this->plain($row->indikator)],
+                'category' => $row->kategori ?? '',
+                'code' => isset($row->urut) ? trim($row->kode_urut . '.' . $row->urut, '.') : '',
+                'metrics' => [],
                 'parent' => null,
             ];
         }
         foreach ($rows as $row) {
             $parent = $positions[$row->parent] ?? null;
             if (!empty($row->is_indikator)) {
-                if ($parent !== null) $nodes[$parent]['indicators'][] = $this->plain($row->uraian);
+                if ($parent === null) continue;
+                $title = $this->plain($row->uraian);
+                $nodes[$parent]['indicators'][] = $title;
+                $nodes[$parent]['metrics'][] = [
+                    'title' => $title,
+                    'unit' => $this->plain($row->satuan),
+                    'targets' => $targets[$row->id] ?? [],
+                ];
             } else {
                 $nodes[$positions[$row->id]]['parent'] = $parent;
             }

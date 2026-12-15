@@ -17,7 +17,7 @@ $asset = static function ($p) { return esc(base_url($p), 'attr'); };
 <title>PORTAL SAKIP LOTARA</title>
 <link rel="icon" href="<?= $asset('favicon.ico') ?>?v=lotara">
 <link rel="stylesheet" href="<?= $asset('assets/landing/css/lotara-home.css') ?>">
-<link rel="stylesheet" href="<?= $asset('assets/landing/css/lotara-font.css') ?>">
+<link rel="stylesheet" href="/assets/landing/css/lotara-font.css">
 <style>#document-filters label,#document-filters select{min-width:0;max-width:100%}</style></head>
 <body>
 <header class="topbar">
