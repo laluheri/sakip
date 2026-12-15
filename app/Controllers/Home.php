@@ -45,10 +45,27 @@ class Home extends BaseController
         }
 
         $periodId = $selectedPeriod->id_renstra ?? null;
+        $baganUnits = $renstraModel->findUnit();
+        $chart = $this->request->getGet('bagan');
+        if ($chart !== null) {
+            $unitId = $this->request->getGet('unit');
+            if ($periodId && (string) $periodId === $requestedPeriod
+                && in_array($chart, ['cascading', 'pohon'], true)) {
+                foreach ($baganUnits as $unit) {
+                    if ((string) $unit->id_unit === $unitId) {
+                        return $this->response->setJSON(
+                            (new \App\Models\BaganPublikModel())->nodes($chart, $periodId, $unit)
+                        );
+                    }
+                }
+            }
+            return $this->response->setStatusCode(400)->setJSON([]);
+        }
         $cacheKey = 'sakip_public_home_v2_'.$year.'_'.sha1((string) $periodId);
         $cached = $this->cache->get($cacheKey);
         $documents = (new \App\Models\LaporanPublikModel())->homeDocuments();
         $publicData = ['publicDocuments' => $documents, 'visitorStats' => $this->visitorStats()];
+        $publicData['baganUnits'] = $baganUnits;
         if (is_array($cached)) {
             return view('landing', $cached + $publicData);
         }

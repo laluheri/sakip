@@ -18,12 +18,12 @@ $asset = static function ($p) { return esc(base_url($p), 'attr'); };
 <link rel="icon" href="<?= $asset('favicon.ico') ?>?v=lotara">
 <link rel="stylesheet" href="<?= $asset('assets/landing/css/lotara-home.css') ?>">
 <link rel="stylesheet" href="<?= $asset('assets/landing/css/lotara-font.css') ?>">
-</head>
+<style>#document-filters label,#document-filters select{min-width:0;max-width:100%}</style></head>
 <body>
 <header class="topbar">
  <div class="shell navigation">
   <a class="brand" href="#beranda"><img src="<?= $asset('assets/img/logo_lotara.png') ?>" alt="Lambang Lombok Utara"><span><strong>SAKIP <em>LOTARA</em></strong><small>Pemerintah Kabupaten Lombok Utara</small></span></a>
-  <nav aria-label="Navigasi utama"><a href="#beranda">Beranda</a><a href="#kinerja">Kinerja OPD</a><a href="#perencanaan">RPJMD</a><a href="#dokumen-publik">Unduhan</a><a href="#layanan">Layanan</a></nav>
+  <nav aria-label="Navigasi utama"><a href="#beranda">Beranda</a><a href="#kinerja">Kinerja OPD</a><a href="#bagan">Bagan Kinerja</a><a href="#perencanaan">RPJMD</a><a href="#dokumen-publik">Unduhan</a><a href="#layanan">Layanan</a></nav>
   <a class="button nav-login" href="/auth">Masuk <span aria-hidden="true">↗</span></a>
  </div>
 </header>
@@ -35,7 +35,7 @@ $asset = static function ($p) { return esc(base_url($p), 'attr'); };
    <span class="eyebrow"><span class="status-dot"></span> PORTAL KINERJA PEMERINTAH DAERAH</span>
    <h1>Akuntabilitas kinerja,<br><span>untuk Lombok Utara.</span></h1>
    <p>Sistem Akuntabilitas Kinerja Instansi Pemerintah yang mengintegrasikan perencanaan, pengukuran, pemantauan, dan evaluasi kinerja perangkat daerah.</p>
-   <div class="hero-actions"><a class="button primary" href="#kinerja">Jelajahi kinerja <span>↓</span></a><a class="button login-cta" href="/auth">Masuk ke SAKIP <span>↗</span></a></div>
+   <div class="hero-actions"><a class="button primary" href="#kinerja">Jelajahi kinerja <span>↓</span></a><a class="button primary" href="#bagan">Cascading dan Pohon Kinerja</a><a class="button login-cta" href="/auth">Masuk ke SAKIP <span>↗</span></a></div>
   </div>
   <aside class="hero-panel"><div class="panel-label">RPJMD · PERIODE AKTIF</div><div class="period"><?= esc($periodLabel) ?></div><div class="panel-rule"></div><span class="panel-label">VISI DAERAH</span><p><?= esc($visionText ?: 'Visi belum tersedia') ?></p><a href="#perencanaan">Lihat visi dan misi →</a></aside>
  </div>
@@ -105,6 +105,7 @@ $asset = static function ($p) { return esc(base_url($p), 'attr'); };
  <details class="all-data" open><summary>Peringkat OPD (<?= count($units) ?>)</summary><div class="table-scroll"><table><thead><tr><th scope="col">Peringkat</th><th scope="col">Perangkat daerah</th><th>Skor rata-rata</th><th>Program</th><th>Kegiatan</th><th>Subkegiatan</th></tr></thead><tbody><?php foreach($units as $i=>$u): ?><tr><td><?= $i+1 ?></td><td><?= esc($u->unit) ?></td><td><?= $fmt($u->total_rata ?? 0) ?></td><td><?= $fmt($u->rata_inter ?? 0) ?></td><td><?= $fmt($u->rata_immediate ?? 0) ?></td><td><?= $fmt($u->rata_kinerja ?? 0) ?></td></tr><?php endforeach; ?></tbody></table></div></details>
  <?php else: ?><p class="empty">Belum ada data kinerja perangkat daerah untuk ditampilkan.</p><?php endif; ?>
 </section>
+<?php include __DIR__ . '/bagan_publik.php'; ?>
 <section id="dokumen-publik" class="shell section">
  <h2>Unduh LKjIP dan PK</h2>
  <p>Unduh PDF Laporan Kinerja Instansi Pemerintah dan Perjanjian Kinerja.</p>
