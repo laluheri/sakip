@@ -9,11 +9,11 @@ class ValidasiRenstraOpd extends BaseController
 {
     public function index()
     {
-        if ($denied = $this->access()) {
+        if ($denied = $this->access([2, 3, Validation::ROLE, \App\Filters\AksesInspektorat::ROLE])) {
             return $denied;
         }
         $user = session()->get('user');
-        $unit = $this->unit($user);
+        [$unit, $auditUnits] = $this->validationScope($user);
         $periods = $unit ? $this->periods($unit->id_unit) : [];
         $requested = $this->request->getGet('periode');
         $period = (is_string($requested) ? ($periods[$requested] ?? null) : null) ?? (reset($periods) ?: null);
@@ -21,7 +21,7 @@ class ValidasiRenstraOpd extends BaseController
         $model = new Validation();
         $matrix = $period ? $model->matrix($period->id_renstra, $unit->id_unit, $year) : [];
         $data = [
-            'user' => $user, 'unit' => $unit, 'periods' => $periods, 'period' => $period,
+            'auditUnits' => $auditUnits, 'user' => $user, 'unit' => $unit, 'periods' => $periods, 'period' => $period,
             'reviewer' => (int) $user->id_role === Validation::ROLE,
             'validation' => $period ? $model->status($period->id_renstra, $unit->id_unit, $year) : null,
             'year' => $year,

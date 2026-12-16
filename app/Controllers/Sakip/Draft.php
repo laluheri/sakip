@@ -39,7 +39,7 @@ class Draft extends BaseController {
     public function index(){
         $data['id_unit'] = $_SESSION['user']->id_unit;
 
-        if($_SESSION['user']->id_role == 1) $data["unit"] = $this->renstramodel->findUnit("");
+        if(\App\Filters\AksesInspektorat::canReadAll()) $data["unit"] = $this->renstramodel->findUnit("");
         else $data["unit"] = $this->renstramodel->findUnit($data);
 
         $data["daerah"] = $this->renstramodel->getDaerah();
@@ -62,7 +62,7 @@ class Draft extends BaseController {
     public function tree_cascading(){
         $period = $this->request->getGet('id_renstra');
         $unit = $this->request->getGet('id_unit');
-        if (!is_string($period) || $period === '' || !$this->allowedUnit($unit)) {
+        if (!is_string($period) || $period === '' || !$this->allowedUnit($unit, true)) {
             return $this->response->setStatusCode(403)->setJSON(['message' => 'Periode atau perangkat daerah tidak dapat diakses.']);
         }
         return $this->response->setJSON((new RenstraDraftModel())->getDraft(['id_renstra' => $period, 'id_unit' => $unit]));
@@ -178,10 +178,10 @@ class Draft extends BaseController {
         return $this->failure(isset($result) && is_string($result) ? $result : $this->failed['message']);
     }
 
-    private function allowedUnit($unit): bool
+    private function allowedUnit($unit, bool $read = false): bool
     {
         $user = $_SESSION['user'];
-        return is_string($unit) && $unit !== '' && ((int) $user->id_role === 1 || $unit === $user->id_unit)
+        return is_string($unit) && $unit !== '' && ((int) $user->id_role === 1 || ($read && \App\Filters\AksesInspektorat::active()) || $unit === $user->id_unit)
             && \Config\Database::connect()->table('m_unit')->where(['id_unit' => $unit, 'is_aktif' => 1])->countAllResults() > 0;
     }
 

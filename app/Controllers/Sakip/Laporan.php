@@ -55,7 +55,7 @@ class Laporan extends BaseController
         $data_['id_unit'] = "";
         $data['id_unit'] = $_SESSION['user']->id_unit;
 
-        if($_SESSION['user']->id_role==1) $data["unit"] = $this->renstramodel->findUnit($data_);
+        if(\App\Filters\AksesInspektorat::canReadAll()) $data["unit"] = $this->renstramodel->findUnit($data_);
         else $data["unit"] = $this->renstramodel->findUnit($data);
         $data["daerah"] = $this->renstramodel->getDaerah();
         $data['id_pemda'] = OPD;
@@ -98,7 +98,7 @@ class Laporan extends BaseController
         if(isset($tahun) && $tahun) $data['tahun'] = $tahun;
         else $data['tahun']= date("Y");
 
-        if($_SESSION['user']->id_role==1) $data["unit"] = $this->renstramodel->findUnit($data_);
+        if(\App\Filters\AksesInspektorat::canReadAll()) $data["unit"] = $this->renstramodel->findUnit($data_);
         else $data["unit"] = $this->renstramodel->findUnit($data);
         $data['kategori_unit'] = 'opd';
 
@@ -281,7 +281,7 @@ class Laporan extends BaseController
             $data_['id_unit_hash']=$id_unit;
             $data['id_unit_hash']=$id_unit;
         }
-        if($_SESSION['user']->id_role==1) $data["unit"] = $this->renstramodel->findUnit($data_);
+        if(\App\Filters\AksesInspektorat::canReadAll()) $data["unit"] = $this->renstramodel->findUnit($data_);
         else $data["unit"] = $this->renstramodel->findUnit($data);
 
         $data['kategori'] = 'all';
@@ -296,7 +296,7 @@ class Laporan extends BaseController
     public function cascading(){
         $data['id_unit'] = $_SESSION['user']->id_unit;
 
-        if($_SESSION['user']->id_role == 1) $data["unit"] = $this->renstramodel->findUnit("");
+        if(\App\Filters\AksesInspektorat::canReadAll()) $data["unit"] = $this->renstramodel->findUnit("");
         else $data["unit"] = $this->renstramodel->findUnit($data);
 
         $data["daerah"] = $this->renstramodel->getDaerah();
@@ -467,7 +467,7 @@ class Laporan extends BaseController
         $data_=$_REQUEST;
         $data_['id_unit'] = "";
         $data['id_unit'] = $_SESSION['user']->id_unit;
-        if($_SESSION['user']->id_role==1) $data["unit"] = $this->renstramodel->findUnit($data_);
+        if(\App\Filters\AksesInspektorat::canReadAll()) $data["unit"] = $this->renstramodel->findUnit($data_);
         else $data["unit"] = $this->renstramodel->findUnit($data);
 
         $data['visi'] = $this->renstra_aktif;
@@ -607,7 +607,7 @@ class Laporan extends BaseController
         $this->addPlugins($this::$PLUGINS_MASKMONEY);
 
         $data['id_unit'] = $_SESSION['user']->id_unit;
-        if($_SESSION['user']->id_role==1) $data["unit"] = $this->renstramodel->findUnit([]);
+        if(\App\Filters\AksesInspektorat::canReadAll()) $data["unit"] = $this->renstramodel->findUnit([]);
         else $data["unit"] = $this->renstramodel->findUnit($data);
 
         $data["daerah"] = $this->renstramodel->getDaerah();
@@ -647,7 +647,7 @@ class Laporan extends BaseController
             || !is_scalar($data['tahun']) || !preg_match('/^\d{4}$/D', (string)$data['tahun'])) {
             return $this->response->setStatusCode(400)->setJSON(['status'=>false,'message'=>'Pilih periode, tahun dan perangkat daerah yang valid.']);
         }
-        if ((int)$_SESSION['user']->id_role !== 1 && $data['id_unit'] !== $_SESSION['user']->id_unit) {
+        if (!\App\Filters\AksesInspektorat::canReadAll() && $data['id_unit'] !== $_SESSION['user']->id_unit) {
             return $this->response->setStatusCode(403)->setJSON(['status'=>false,'message'=>'Akses laporan perangkat daerah tidak diizinkan.']);
         }
         $data['tahun'] = (int)$data['tahun'];
@@ -881,7 +881,7 @@ class Laporan extends BaseController
     {
         $report = $_SESSION['lkjip_generated'] ?? [];
         if (!preg_match('/^[a-f0-9]{48}$/D', $token) || empty($report['token']) || !hash_equals($report['token'], $token)
-            || ((int)$_SESSION['user']->id_role !== 1 && $report['unit'] !== $_SESSION['user']->id_unit)) {
+            || (!\App\Filters\AksesInspektorat::canReadAll() && $report['unit'] !== $_SESSION['user']->id_unit)) {
             throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
         }
         $file = WRITEPATH.'lkjip'.DIRECTORY_SEPARATOR.$token.'.docx';
@@ -953,7 +953,7 @@ class Laporan extends BaseController
         if(isset($tahun) && $tahun) $data['tahun'] = $tahun;
         else $data['tahun']= date("Y");
 
-        if($_SESSION['user']->id_role==1) $data["unit"] = $this->renstramodel->findUnit($data_);
+        if(\App\Filters\AksesInspektorat::canReadAll()) $data["unit"] = $this->renstramodel->findUnit($data_);
         else $data["unit"] = $this->renstramodel->findUnit($data);
         $data['kategori_unit'] = 'opd';
 
@@ -974,7 +974,7 @@ class Laporan extends BaseController
         $data['tahun_dokumen'] = $data['visi']
             ? range((int) $data['visi']->periode_mulai, (int) $data['visi']->periode_selesai)
             : (new RenstraDokumenModel())->tahunTersedia(
-                (int) $data['user']->id_role === 1 ? null : $data['user']->id_unit
+                \App\Filters\AksesInspektorat::canReadAll() ? null : $data['user']->id_unit
             );
 
         $kategorimodel = new KategoriDokumenModel();
@@ -986,7 +986,7 @@ class Laporan extends BaseController
 
     public function griddokumen(){
         $param = $_REQUEST;
-        if(!empty($_SESSION['user']->id_unit) && $_SESSION['user']->id_role!=1)  $param['id_unit'] = $_SESSION['user']->id_unit;
+        if(!empty($_SESSION['user']->id_unit) && !\App\Filters\AksesInspektorat::canReadAll())  $param['id_unit'] = $_SESSION['user']->id_unit;
         if(isset($param['admin']) && $param['admin']) $param['id_unit']='';
         $dokumenmodel = new RenstraDokumenModel();
         $data = $dokumenmodel->getDokumen($param);
@@ -1066,7 +1066,7 @@ class Laporan extends BaseController
         $this->addPlugins($this::$PLUGINS_MASKMONEY);
 
         $data['id_unit'] = $_SESSION['user']->id_unit;
-        if($_SESSION['user']->id_role==1) $data["unit"] = $this->renstramodel->findUnit([]);
+        if(\App\Filters\AksesInspektorat::canReadAll()) $data["unit"] = $this->renstramodel->findUnit([]);
         else $data["unit"] = $this->renstramodel->findUnit($data);
 
         $data["daerah"] = $this->renstramodel->getDaerah();
@@ -1157,7 +1157,7 @@ class Laporan extends BaseController
         $templateProcessor->cloneRowAndSetValues('urut_real_anggaran_no', $anggaran);
 
         $folder = "uploads/pk/".date("Ym") ."/";
-        $fileName = $folder . $data['id_renstra'] . $data['id_unit'] . $data['tahun']. '.docx';
+        $fileName = $folder . (\App\Filters\AksesInspektorat::active() ? bin2hex(random_bytes(16)) : $data['id_renstra'] . $data['id_unit'] . $data['tahun']). '.docx';
         if (!file_exists($folder)) {
             mkdir($folder, 755, true);
         }

@@ -106,12 +106,77 @@ class Inspektorat extends BaseController
             ->where('kategori_dokumen', 'LHE AKIP')->where('is_aktif', 1)->get()->getRow();
         $data = [
             'user' => session()->get('user'),
+            'units' => $this->lkeUnits(),
+            'token' => $this->documentToken(),
             'documents' => $category ? (new RenstraDokumenModel())->getDokumen([
                 'id_kategori_dokumen' => $category->id_kategori_dokumen,
                 'is_aktif' => 1,
             ]) : [],
         ];
         $this->show('sakip/dokumen_lhe_akip', $data);
+    }
+
+    private function documentToken(): string
+    {
+        if (!session()->has('inspektorat_doc_token')) {
+            session()->set('inspektorat_doc_token', bin2hex(random_bytes(32)));
+        }
+        return session()->get('inspektorat_doc_token');
+    }
+
+    public function simpanDokumen()
+    {
+        if ($denied = $this->checkAccess()) return $denied;
+        $post = $this->request->getPost();
+        if (strtolower($this->request->getMethod()) !== 'post' || !is_string($post['token'] ?? null)
+            || !hash_equals($this->documentToken(), $post['token'])) {
+            return $this->response->setStatusCode(403);
+        }
+        $db = Database::connect();
+        $category = $db->table('m_kategori_dokumen')->where(['kategori_dokumen' => 'LHE AKIP', 'is_aktif' => 1])->get()->getRow();
+        $id = $post['id'] ?? '';
+        $action = $post['aksi'] ?? '';
+        if (!$category || !is_string($id) || !in_array($action, ['simpan', 'hapus'], true)) {
+            return $this->response->setStatusCode(400);
+        }
+        $key = ['id_dokumen' => $id, 'id_kategori_dokumen' => $category->id_kategori_dokumen, 'is_aktif' => 1];
+        $table = $db->table('renstra_dokumen');
+        if (($id !== '' || $action === 'hapus') && ($id === '' || !$table->where($key)->countAllResults())) {
+            return $this->response->setStatusCode(403);
+        }
+        $back = redirect()->to(base_url('sakip/inspektorat/dokumen'));
+        $data = ['user_id' => session()->get('user')->id_user, 'last_update' => date('Y-m-d H:i:s')];
+        if ($action === 'hapus') {
+            $data['is_aktif'] = 2;
+        } else {
+            $unit = $post['unit'] ?? null;
+            $year = $this->lkeYear($post['tahun'] ?? null);
+            $title = is_string($post['judul'] ?? null) ? trim($post['judul']) : '';
+            if (!is_string($unit) || !in_array($unit, array_column($this->lkeUnits(), 'id_unit'), true)
+                || !$year || $title === '' || mb_strlen($title) > 100) {
+                return $back->with('doc_error', 'Periksa perangkat daerah, tahun dan judul.');
+            }
+            $data += ['id_unit' => $unit, 'tahun' => $year, 'judul_dokumen' => $title];
+            $file = $this->request->getFile('berkas');
+            if ($id === '' || ($file && $file->getError() !== UPLOAD_ERR_NO_FILE)) {
+                if (!$file || !$file->isValid() || $file->getMimeType() !== 'application/pdf'
+                    || file_get_contents($file->getTempName(), false, null, 0, 5) !== '%PDF-') {
+                    return $back->with('doc_error', 'Unggah dokumen LHE dalam format PDF.');
+                }
+                $dir = 'uploads/dokumen/' . date('Y/m') . '/';
+                $name = bin2hex(random_bytes(16)) . '.pdf';
+                $file->move(FCPATH . $dir, $name);
+                $data['path_dokumen'] = $dir . $name;
+            }
+        }
+        if ($id === '') {
+            $key['id_dokumen'] = (string) $this->microtime();
+            $ok = $table->insert($data + $key);
+        } else {
+            $ok = $table->where($key)->update($data);
+        }
+        return $ok ? $back->with('doc_ok', 'Perubahan dokumen LHE berhasil disimpan.')
+                   : $back->with('doc_error', 'Perubahan gagal disimpan.');
     }
 
     public function nilaiLhe()
@@ -272,8 +337,8 @@ class Inspektorat extends BaseController
         if (!$user) {
             return redirect()->to(base_url('auth'));
         }
-        if ((int) ($user->id_role ?? 0) !== 1) {
-            return $this->response->setStatusCode(403)->setBody('Akses evaluasi inspektorat memerlukan akun admin SAKIP.');
+        if (!\App\Filters\AksesInspektorat::canReadAll()) {
+            return $this->response->setStatusCode(403)->setBody('Akses evaluasi inspektorat memerlukan akun Admin atau Inspektorat.');
         }
         return null;
     }

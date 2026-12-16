@@ -1,6 +1,6 @@
 $(document).ready(function (){
     $(".select2-multiple").select2();
-    var leadershipRoles = ['kepala-daerah-role', 'pimpinan-opd-role'].map(function (key) {
+    var leadershipRoles = ['kepala-daerah-role', 'pimpinan-opd-role', 'inspektorat-role'].map(function (key) {
         return Number($('#formusers').data(key));
     });
     var tabusers = {

@@ -10,11 +10,12 @@ class ValidasiRealisasi extends BaseController
 {
     public function index()
     {
-        if ($denied = $this->access(array_merge(Planning::OPERATORS, [Planning::ROLE]))) {
+        if ($denied = $this->access(array_merge(Planning::OPERATORS, [Planning::ROLE, \App\Filters\AksesInspektorat::ROLE]))) {
             return $denied;
         }
         $user = session()->get('user');
-        [$unit, $periods] = $this->assignment($user);
+        [$unit, $auditUnits] = $this->validationScope($user);
+        $periods = $unit ? (new Planning())->periods($unit->id_unit) : [];
         $today = new \DateTimeImmutable('today', new \DateTimeZone('Asia/Makassar'));
         $currentYear = (int) $today->format('Y');
         $periodId = $this->request->getGet('periode');
@@ -37,7 +38,7 @@ class ValidasiRealisasi extends BaseController
         $validation = $scope ? $model->status($scope) : null;
         $changed = $validation && $validation->versi_data !== $model::version($figures);
         $reviewer = (int) $user->id_role === Planning::ROLE;
-        $data = compact('user', 'unit', 'periods', 'period', 'year', 'month', 'figures', 'validation', 'changed', 'reviewer');
+        $data = compact('auditUnits', 'user', 'unit', 'periods', 'period', 'year', 'month', 'figures', 'validation', 'changed', 'reviewer');
         $this->show('sakip/validasi_realisasi', $data);
     }
 

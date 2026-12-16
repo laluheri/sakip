@@ -7,7 +7,7 @@
  */
 ?>
 <div class="col-md-12">
-    <form id="formusers" method="post" enctype="multipart/form-data" data-kepala-daerah-role="<?= \App\Filters\AksesKepalaDaerah::ROLE ?>" data-pimpinan-opd-role="<?= \App\Models\ValidasiRenstraOpdModel::ROLE ?>">
+    <form id="formusers" method="post" enctype="multipart/form-data" data-inspektorat-role="<?= \App\Filters\AksesInspektorat::ROLE ?>" data-kepala-daerah-role="<?= \App\Filters\AksesKepalaDaerah::ROLE ?>" data-pimpinan-opd-role="<?= \App\Models\ValidasiRenstraOpdModel::ROLE ?>">
         <input type="hidden" name="token_akun_kepala_daerah" value="<?= esc((string) session()->get('token_akun_kepala_daerah'), 'attr') ?>">
         <div class="row">
             <div class="col-md-12">
@@ -25,6 +25,7 @@
                                 '2' => 'Operator PD',
                                 \App\Filters\AksesKepalaDaerah::ROLE => 'Kepala Daerah',
                                 \App\Models\ValidasiRenstraOpdModel::ROLE => 'Pimpinan OPD',
+                                \App\Filters\AksesInspektorat::ROLE => 'Inspektorat',
                             );
                             foreach ($kategori as $key => $value){
                                 $selected = '';

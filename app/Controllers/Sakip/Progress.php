@@ -45,7 +45,7 @@ class Progress extends BaseController
         $data_['id_unit'] = "";
         $data['id_unit'] = $_SESSION['user']->id_unit;
 
-        if($_SESSION['user']->id_role==1) $data["unit"] = $this->renstramodel->findUnit($data_);
+        if(\App\Filters\AksesInspektorat::canReadAll()) $data["unit"] = $this->renstramodel->findUnit($data_);
         else $data["unit"] = $this->renstramodel->findUnit($data);
         $data["daerah"] = $this->renstramodel->getDaerah();
         $data['id_pemda']=OPD;
@@ -80,7 +80,7 @@ class Progress extends BaseController
         $data_['id_unit'] = "";
         $data['id_unit'] = $_SESSION['user']->id_unit;
 
-        if($_SESSION['user']->id_role==1) $data["unit"] = $this->renstramodel->findUnit($data_);
+        if(\App\Filters\AksesInspektorat::canReadAll()) $data["unit"] = $this->renstramodel->findUnit($data_);
         else $data["unit"] = $this->renstramodel->findUnit($data);
         $data["daerah"] = $this->renstramodel->getDaerah();
         $data['id_pemda']=OPD;
@@ -747,7 +747,7 @@ class Progress extends BaseController
 
         $data = array();
         $data['id_unit'] = $_SESSION['user']->id_unit;
-        if($_SESSION['user']->id_role==1) $data["unit"] = $this->renstramodel->findUnit(array());
+        if(\App\Filters\AksesInspektorat::canReadAll()) $data["unit"] = $this->renstramodel->findUnit(array());
         else $data["unit"] = $this->renstramodel->findUnit($data);
 
         $this->addScript("assets/apps/sakip/variabel.js");

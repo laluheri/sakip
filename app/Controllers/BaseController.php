@@ -102,6 +102,16 @@ class BaseController extends Controller
         return $this->styles;
     }
 
+    protected function validationScope($user): array
+    {
+        if (!\App\Filters\AksesInspektorat::active()) {
+            return [(new \App\Models\ValidasiRenstraOpdModel())->assignedUnit($user), []];
+        }
+        $units = array_column((new \App\Models\RenstraModel())->findUnit(['kategori_unit' => 'opd']), null, 'id_unit');
+        $id = $this->request->getGet('unit');
+        return [$units[is_string($id) ? $id : $user->id_unit] ?? null, $units];
+    }
+
     protected function show($template = '', array &$data = array())
     {
         $data['content'] = $template;

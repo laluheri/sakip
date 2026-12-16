@@ -5,13 +5,14 @@ $url = base_url('validasi-realisasi');
 $months = [1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 $status = $validation->status ?? 'draf';
 $hasFigures = !empty($figures['kinerja']) || !empty($figures['anggaran']);
-$canSubmit = !$reviewer && $hasFigures && ($changed || in_array($status, ['draf', 'dikembalikan'], true));
+$canSubmit = !\App\Filters\AksesInspektorat::active() && !$reviewer && $hasFigures && ($changed || in_array($status, ['draf', 'dikembalikan'], true));
 $canReview = $reviewer && !$changed && $status === 'diajukan';
 ?>
 <div id="page-head">
     <div id="page-title"><h1 class="page-header">Validasi Realisasi</h1></div>
 </div>
 <div id="page-content">
+    <?php include __DIR__ . '/pilih_unit_pengawasan.php'; ?>
     <?php if ($message = session()->getFlashdata('realisasi_error')): ?>
         <p class="alert alert-danger" role="alert"><?= esc($message) ?></p>
     <?php endif; ?>
@@ -25,6 +26,7 @@ $canReview = $reviewer && !$changed && $status === 'diajukan';
             <div class="panel-heading"><h2 class="panel-title"><?= esc($unit->keterangan) ?></h2></div>
             <div class="panel-body">
                 <form method="get" action="<?= esc($url, 'attr') ?>" id="filter-validasi-realisasi">
+                    <?php if ($auditUnits): ?><input type="hidden" name="unit" value="<?= esc($unit->id_unit, 'attr') ?>"><?php endif; ?>
                     <div class="row">
                         <div class="form-group col-sm-4">
                             <label for="validasi-realisasi-periode">Periode Renstra</label>

@@ -11,6 +11,7 @@ $ready = $readiness['rkt'] && $readiness['pagu'];
     <div id="page-title"><h1 class="page-header">Validasi Perencanaan</h1></div>
 </div>
 <div id="page-content">
+    <?php include __DIR__ . '/pilih_unit_pengawasan.php'; ?>
     <?php if ($message = session()->getFlashdata('validasi_error')): ?>
         <p class="alert alert-danger" role="alert"><?= esc($message) ?></p>
     <?php endif; ?>
@@ -32,6 +33,7 @@ $ready = $readiness['rkt'] && $readiness['pagu'];
             </header>
             <div class="renstra-summary-body">
                 <form method="get" action="<?= esc($url, 'attr') ?>" class="renstra-filters" id="validasi-periode">
+                    <?php if ($auditUnits): ?><input type="hidden" name="unit" value="<?= esc($unit->id_unit, 'attr') ?>"><?php endif; ?>
                     <div>
                     <label for="pilihan-periode">Periode Renstra</label>
                     <select class="form-control" name="periode" id="pilihan-periode">
@@ -92,7 +94,7 @@ $ready = $readiness['rkt'] && $readiness['pagu'];
                         </form>
                     </details>
                 <?php endif; ?>
-                <?php if (!$reviewer && !$locked): ?>
+                <?php if (!\App\Filters\AksesInspektorat::active() && !$reviewer && !$locked): ?>
                     <?php if (!$ready): ?>
                         <p class="renstra-review-note">Lengkapi Rencana Tahunan dan Pagu Anggaran untuk <?= $year ?> sebelum mengajukan validasi.</p>
                     <?php endif; ?>

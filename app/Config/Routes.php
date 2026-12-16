@@ -49,6 +49,7 @@ $routes->post('sakip/laporan-publik/unggah', 'LaporanPublik::unggah');
 $routes->get('sakip/emonev-rpjmd', 'Sakip\EmonevRpjmd::index');
 $routes->get('sakip/emonev-renstra', 'Sakip\EmonevRpjmd::renstra');
 $routes->get('sakip/inspektorat', 'Sakip\Inspektorat::index', ['filter' => 'csrf']);
+$routes->post('sakip/inspektorat/dokumen/simpan', 'Sakip\Inspektorat::simpanDokumen');
 $routes->get('sakip/inspektorat/dokumen', 'Sakip\Inspektorat::dokumen');
 $routes->post('sakip/inspektorat/simpan', 'Sakip\Inspektorat::simpan');
 $routes->get('sakip/inspektorat/nilai-lhe', 'Sakip\Inspektorat::nilaiLhe');

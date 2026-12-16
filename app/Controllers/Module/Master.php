@@ -23,7 +23,7 @@ class Master extends BaseController
     // Data penandatangan dokumen per tahun, hanya dapat diubah administrator.
     public function pejabat()
     {
-        if ((int)$_SESSION['user']->id_role !== 1) return $this->response->setStatusCode(403)->setBody('Akses administrator diperlukan.');
+        if (!\App\Filters\AksesInspektorat::canReadAll()) return $this->response->setStatusCode(403)->setBody('Akses administrator diperlukan.');
         $model = new \App\Models\PejabatLaporanModel();
         $year = (int)($this->request->getGet('tahun') ?? date('Y'));
         if ($year < 2000 || $year > 2100) $year = (int)date('Y');
@@ -81,7 +81,7 @@ class Master extends BaseController
 
     public function gridunit(){
         $param = $_REQUEST;
-        if(!empty($_SESSION['user']->id_unit))  $param['id_unit'] = $_SESSION['user']->id_unit;
+        if(!\App\Filters\AksesInspektorat::active() && !empty($_SESSION['user']->id_unit))  $param['id_unit'] = $_SESSION['user']->id_unit;
         if(isset($param['admin']) && $param['admin']) $param['id_unit']='';
         $data = $this->mastermodel->findMUnit($param);
         $count = count($data);
@@ -150,7 +150,7 @@ class Master extends BaseController
         $this->addScript("assets/js/apps/indikator.js");
         $param['tag'] = (isset($tag) && $tag?$tag:'opd');
         $param['kategori_unit']='opd';
-        if(!empty($_SESSION['user']->id_unit))  $param['id_unit'] = $_SESSION['user']->id_unit;
+        if(!\App\Filters\AksesInspektorat::active() && !empty($_SESSION['user']->id_unit))  $param['id_unit'] = $_SESSION['user']->id_unit;
         $data['unit'] = $this->mastermodel->findMUnit($param);
         $data['tag'] = $param['tag'];
        // $data['indikator'] =$this->mastermodel->findMIndikator($param);
@@ -199,6 +199,13 @@ class Master extends BaseController
 
     //region user
     function users(){
+        if (\App\Filters\AksesInspektorat::active()) {
+            $data = ['user' => $_SESSION['user'], 'accounts' => \Config\Database::connect()
+                ->table('coms_user a')->select('a.nama, u.keterangan, r.role, a.is_aktif')
+                ->join('m_unit u','u.id_unit=a.id_unit','left')->join('coms_role r','r.id_role=a.id_role','left')
+                ->orderBy('u.keterangan')->orderBy('a.nama')->get()->getResult()];
+            return $this->show('module/users/pengawasan', $data);
+        }
         if ((int) $_SESSION['user']->id_role !== 1) return $this->response->setStatusCode(403);
         if (!$this->session->get('token_akun_kepala_daerah')) {
             $this->session->set('token_akun_kepala_daerah', bin2hex(random_bytes(32)));
@@ -216,7 +223,7 @@ class Master extends BaseController
         if ((int) $_SESSION['user']->id_role !== 1) return $this->response->setStatusCode(403);
         $data = $this->mastermodel->findMUsers();
         foreach ($data as $user) {
-            if (in_array((int) $user->id_role, [\App\Filters\AksesKepalaDaerah::ROLE, \App\Models\ValidasiRenstraOpdModel::ROLE], true)) {
+            if (in_array((int) $user->id_role, [\App\Filters\AksesKepalaDaerah::ROLE, \App\Models\ValidasiRenstraOpdModel::ROLE, \App\Filters\AksesInspektorat::ROLE], true)) {
                 unset($user->password);
             }
         }
@@ -233,7 +240,7 @@ class Master extends BaseController
         }
         $data = $_REQUEST;
         $role = (int) ($data['id_role'] ?? 0);
-        if (in_array($role, [\App\Filters\AksesKepalaDaerah::ROLE, \App\Models\ValidasiRenstraOpdModel::ROLE], true)) {
+        if (in_array($role, [\App\Filters\AksesKepalaDaerah::ROLE, \App\Models\ValidasiRenstraOpdModel::ROLE, \App\Filters\AksesInspektorat::ROLE], true)) {
             return $this->simpanAkunPimpinan($role);
         }
         unset($data['token_akun_kepala_daerah']);
@@ -285,11 +292,20 @@ class Master extends BaseController
         }
         $db = \Config\Database::connect();
         $isOpd = $role === \App\Models\ValidasiRenstraOpdModel::ROLE;
-        $label = $isOpd ? 'Pimpinan OPD' : 'Kepala Daerah';
+        $inspector = $role === \App\Filters\AksesInspektorat::ROLE;
+        $label = $inspector ? 'Inspektorat' : ($isOpd ? 'Pimpinan OPD' : 'Kepala Daerah');
         if (!$db->table('coms_role')->where('id_role', $role)->where('role', $label)->countAllResults()) {
             return $this->response->setJSON(['status' => false, 'message' => 'Peran ' . $label . ' belum tersedia.']);
         }
         $unit = $isOpd ? $this->request->getPost('id_unit') : null;
+        if ($inspector) {
+            $office = $db->table('m_unit')->where(['kode' => '23', 'is_aktif' => 1, 'kategori' => 'opd'])
+                ->like('keterangan', 'Inspektorat')->get()->getResult();
+            if (count($office) !== 1) {
+                return $this->response->setJSON(['status' => false, 'message' => 'Periksa unit Inspektorat kode 23.']);
+            }
+            $unit = $office[0]->id_unit;
+        }
         if ($isOpd && (!is_string($unit) || $unit === '' || !$db->table('m_unit')
             ->where(['id_unit' => $unit, 'is_aktif' => 1])
             ->whereIn('kategori', ['opd', 'kecamatan', 'kelurahan'])->countAllResults())) {
@@ -360,7 +376,7 @@ class Master extends BaseController
 
     public function gridsatuan(){
         $param = $_REQUEST;
-        if(!empty($_SESSION['user']->id_unit))  $param['id_unit'] = $_SESSION['user']->id_unit;
+        if(!\App\Filters\AksesInspektorat::active() && !empty($_SESSION['user']->id_unit))  $param['id_unit'] = $_SESSION['user']->id_unit;
         if(isset($param['admin']) && $param['admin']) $param['id_unit']='';
 
         $data = $this->mastermodel->getSatuan($param);

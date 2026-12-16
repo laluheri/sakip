@@ -18,6 +18,7 @@ class Filters extends BaseConfig
 	 * @var array
 	 */
 	public $aliases = [
+		'inspektorat' => \App\Filters\AksesInspektorat::class,
 		'kepala-daerah' => AksesKepalaDaerah::class,
 		'pimpinan-opd' => AksesPimpinanOpd::class,
 		'csrf'     => CSRF::class,
@@ -35,6 +36,7 @@ class Filters extends BaseConfig
 		'before' => [
 			'kepala-daerah',
 			'pimpinan-opd',
+			'inspektorat',
 			// 'honeypot',
 			// 'csrf',
 		],

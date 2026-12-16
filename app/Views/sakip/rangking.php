@@ -96,7 +96,7 @@
                     <div class="col-md-6" style="display:none">
                             <div class="form-group">
                                 <label>Perangkat Daerah (OPD/SKPD/Unit)</label>
-                                <?php if($id_unit==$id_pemda) { ?>
+                                <?php if($id_unit==$id_pemda || \App\Filters\AksesInspektorat::active()) { ?>
                                     <select class="form-control  select2" name="id_unit" id="id_unit" <?php echo ($kategori_unit=='pemda'?'disabled':'') ?>>
                                         <option selected disabled>Pilih Perangkat Daerah</option>
                                         <?php

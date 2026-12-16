@@ -29,7 +29,7 @@ class Visi extends BaseController
         $this->addPlugins($this::$PLUGINS_DATATABLE);
         $this->addPlugins($this::$PLUGINS_SELECT2);
         $data['user'] = $_SESSION['user'];
-        $data['id_unit'] = $_SESSION['user']->id_unit;
+        $data['id_unit'] = \App\Filters\AksesInspektorat::active() ? OPD : $_SESSION['user']->id_unit;
         $data['id_pegawai'] = (isset($_SESSION['user']->id_pegawai)?$_SESSION['user']->id_pegawai:'');
         $data['id_daerah'] = (isset($_SESSION['user']->id_daerah)?$_SESSION['user']->id_daerah:1);
 

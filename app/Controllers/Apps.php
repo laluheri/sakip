@@ -77,7 +77,7 @@ class Apps extends BaseController
         $data['id_renstra']=$this->renstra_aktif->id_renstra;
         $data['visi'] = $this->renstra_aktif;
 
-        $data['visitorChart'] = self::SHOW_VISITOR_CHART && (int) $data['user']->id_role === 1
+        $data['visitorChart'] = self::SHOW_VISITOR_CHART && \App\Filters\AksesInspektorat::canReadAll()
             ? $this->visitorChartData() : null;
         $this->show('apps/main', $data);
     }

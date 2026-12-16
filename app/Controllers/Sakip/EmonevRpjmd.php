@@ -24,7 +24,7 @@ class EmonevRpjmd extends BaseController
         if (!$user) {
             return redirect()->to(base_url('auth'));
         }
-        if ((int) ($user->id_role ?? 0) !== 1) {
+        if (!\App\Filters\AksesInspektorat::canReadAll()) {
             return $this->response->setStatusCode(403)->setBody('Akses E-Monev memerlukan akun admin SAKIP.');
         }
 

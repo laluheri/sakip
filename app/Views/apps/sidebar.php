@@ -126,7 +126,7 @@
                                 <i class="arrow"></i>
                             </a>
                             <ul class="collapse">
-                                <?php if($_SESSION['user']->id_role==1){ ?>
+                                <?php if(\App\Filters\AksesInspektorat::canReadAll()){ ?>
                                 <li><a href="<?php echo base_url('renstra/visi') ?>">Periode</a></li>
 <!--                                <li><a href="--><?php //echo base_url('sakip/draft') ?><!--">Draft pra Perencanaan</a>-->
                                 <li><a href="<?php echo base_url('sakip/rencana/rpjmd') ?>">RPJMD</a></li>
@@ -134,7 +134,7 @@
                                 <li><a href="<?php echo base_url('sakip/rencana/renstra') ?>">Renstra</a></li>
                                 <li><a href="<?php echo base_url('sakip/rencana/rkt') ?>">Rencana Tahunan</a></li>
                                 <li><a href="<?php echo base_url('sakip/rencana/anggaran') ?>">Pagu Anggaran</a></li>
-                                <?php if (in_array((int) ($_SESSION['user']->id_role ?? 0), \App\Models\ValidasiRenstraOpdModel::OPERATORS, true)): ?>
+                                <?php if (\App\Filters\AksesInspektorat::active() || in_array((int) ($_SESSION['user']->id_role ?? 0), \App\Models\ValidasiRenstraOpdModel::OPERATORS, true)): ?>
                                 <li><a href="<?= base_url('validasi-renstra') ?>">Validasi Perencanaan</a></li>
                                 <?php endif; ?>
 
@@ -190,7 +190,7 @@
                                 <i class="arrow"></i>
                             </a>
                             <ul class="collapse">
-                                <?php if($_SESSION['user']->id_role==1){ ?>
+                                <?php if(\App\Filters\AksesInspektorat::canReadAll()){ ?>
                                 <li>
                                     <a href="#">
                                         <i class="demo-pli-check"></i>
@@ -215,7 +215,7 @@
 
                                     </ul>
                                 </li>
-                                <?php if (in_array((int) ($_SESSION['user']->id_role ?? 0), \App\Models\ValidasiRenstraOpdModel::OPERATORS, true)): ?>
+                                <?php if (\App\Filters\AksesInspektorat::active() || in_array((int) ($_SESSION['user']->id_role ?? 0), \App\Models\ValidasiRenstraOpdModel::OPERATORS, true)): ?>
                                     <li><a href="<?= base_url('validasi-realisasi') ?>">Validasi Realisasi</a></li>
                                 <?php endif; ?>
 <!--                                <li>-->
@@ -255,7 +255,7 @@
                             </ul>
                         </li>
 
-                        <?php if ((int) ($_SESSION['user']->id_role ?? 0) === 1): ?>
+                        <?php if (\App\Filters\AksesInspektorat::canReadAll()): ?>
                         <li class="list-divider"></li>
                         <li>
                             <a href="#">
@@ -278,7 +278,7 @@
                             <ul class="collapse">
                                 <li><a href="<?= base_url('sakip/inspektorat') ?>">Evaluasi Input OPD</a></li>
                                 <li><a href="<?= base_url('sakip/inspektorat/nilai-lhe') ?>">Nilai LHE</a></li>
-                                <li><a href="<?= base_url('sakip/laporan/dokumen') ?>">Dokumen LHE AKIP</a></li>
+                                <li><a href="<?= base_url(\App\Filters\AksesInspektorat::active() ? 'sakip/inspektorat/dokumen' : 'sakip/laporan/dokumen') ?>">Dokumen LHE AKIP</a></li>
                             </ul>
                         </li>
                         <?php endif; ?>
@@ -305,7 +305,7 @@
                             </ul>
                         </li>
                         <?php } ?>
-                        <?php if($_SESSION['user']->id_role==1) { ?>
+                        <?php if(\App\Filters\AksesInspektorat::canReadAll()) { ?>
                             <li class="list-divider"></li>
 
                             <!--Category name-->
@@ -323,7 +323,7 @@
                                 <ul class="collapse">
                                     <li><a href="<?php echo base_url('module/master/unit') ?>">Perangkat Daerah</a></li>
                                     <li><a href="<?php echo base_url('module/master/satuan') ?>">Satuan</a></li>
-                                    <?php if ($_SESSION['user']->id_role == 1) {
+                                    <?php if (\App\Filters\AksesInspektorat::canReadAll()) {
                                         ?>
                                         <li><a href="/module/master/pejabat">Pejabat Penandatangan</a></li>
                                         <li><a href="<?php echo base_url('module/master/users') ?>">Users</a></li>
@@ -332,7 +332,7 @@
 
                                 </ul>
                             </li>
-                            <?php if ($_SESSION['user']->id_role == 1) {
+                            <?php if (\App\Filters\AksesInspektorat::canReadAll()) {
                                 ?>
                                 <li><a href="<?php echo base_url('module/master/setting') ?>"><i
                                                 class="demo-pli-check"></i>
