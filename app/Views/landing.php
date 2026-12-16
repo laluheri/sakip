@@ -20,6 +20,21 @@ $asset = static function ($p) { return esc(base_url($p), 'attr'); };
 <link rel="stylesheet" href="/assets/landing/css/lotara-font.css">
 <style>#document-filters label,#document-filters select{min-width:0;max-width:100%}
 #document-filters select[data-field="year"]{height:46px;border-color:#b4cebe;color:var(--forest)}
+.lhe-ranking{margin:24px 0}
+.lhe-ranking h3{margin:0 0 12px;color:var(--forest);font-size:20px}
+.lhe-ranking ol{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;padding:0;margin:0;list-style:none}
+.lhe-ranking li{display:grid;grid-template-columns:auto 1fr;align-content:start;align-items:center;gap:12px;padding:16px;border:1px solid var(--line);border-radius:14px;color:var(--forest);background:white}
+.lhe-position{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--paper);color:var(--forest);font-weight:700}
+.lhe-ranking strong{font-size:24px;font-variant-numeric:tabular-nums}
+.lhe-name{grid-column:1/-1;font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.lhe-ranking li:first-child{background:var(--forest);color:white}
+.lhe-ranking li:first-child .lhe-position{background:#ffff00}
+@media(max-width:960px){
+ .lhe-ranking ol{grid-template-columns:1fr}
+ .lhe-ranking li{grid-template-columns:auto 1fr auto;padding:12px}
+ .lhe-name{grid-column:2;grid-row:1}
+ .lhe-ranking strong{font-size:20px}
+}
 </style></head>
 <body>
 <header class="topbar">
@@ -67,6 +82,22 @@ $asset = static function ($p) { return esc(base_url($p), 'attr'); };
   </label>
  </form>
  <?php endif; ?>
+ <section class="lhe-ranking" aria-labelledby="lhe-heading">
+  <h3 id="lhe-heading">Peringkat LHE &middot; <?= (int) $rankingYear ?></h3>
+  <?php if (!empty($lheRanking)): ?>
+  <ol>
+   <?php foreach ($lheRanking as $index => $entry): ?>
+   <li>
+    <span class="lhe-position" aria-label="Peringkat <?= $index + 1 ?>"><?= $index + 1 ?></span>
+    <strong><?= number_format((float) $entry->nilai, 2, ',', '.') ?></strong>
+    <span class="lhe-name"><?= esc($entry->unit) ?></span>
+   </li>
+   <?php endforeach; ?>
+  </ol>
+  <?php else: ?>
+  <p class="empty">Belum ada nilai LHE untuk tahun <?= (int) $rankingYear ?>.</p>
+  <?php endif; ?>
+ </section>
  <?php if ($units): ?>
  <?php
  $chartUnits = array_slice($units, 0, 10);

@@ -35,7 +35,7 @@
                                     <details>
                                         <summary class="btn btn-sm btn-primary"><?= $saved ? 'Ubah Nilai' : 'Isi Nilai' ?></summary>
                                         <form class="form-inline" method="post" action="/sakip/inspektorat/nilai-lhe/simpan">
-                                            <?= csrf_field() ?>
+                                            <input type="hidden" name="lhe_csrf" value="<?= esc($lheToken) ?>">
                                             <input type="hidden" name="tahun" value="<?= $year ?>">
                                             <input type="hidden" name="unit" value="<?= esc($opd->id_unit, 'attr') ?>">
                                             <input type="hidden" name="versi" value="<?= (int) ($saved->versi ?? 0) ?>">

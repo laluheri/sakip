@@ -68,6 +68,15 @@ class Home extends BaseController
         $publicData = ['publicDocuments' => $documents, 'visitorStats' => $this->visitorStats()];
         $publicData['documentTypes'] = $reports->publicCategories();
         $publicData['baganUnits'] = $baganUnits;
+        $db = \Config\Database::connect();
+        $publicData['lheRanking'] = $db->tableExists('nilai_lhe')
+            ? $db->table('nilai_lhe n')->select('u.keterangan AS unit, n.nilai')
+                ->join('m_unit u', 'u.id_unit = n.id_unit')
+                ->where('n.tahun', $year)->where('u.is_aktif', 1)
+                ->whereIn('u.kategori', ['opd', 'kecamatan', 'kelurahan'])
+                ->orderBy('n.nilai', 'DESC')->orderBy('u.keterangan')->orderBy('u.id_unit')
+                ->limit(5)->get()->getResult()
+            : [];
         if (is_array($cached)) {
             return view('landing', $cached + $publicData);
         }

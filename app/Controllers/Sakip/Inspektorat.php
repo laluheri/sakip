@@ -131,7 +131,12 @@ class Inspektorat extends BaseController
                 $scores[$row->id_unit] = LkeAkipModel::scores($sheet['ratings'] ?? []);
             }
         }
+        // Bind this form to the admin session even on local HTTP with secure cookies.
+        if (!session()->has('lhe_csrf')) {
+            session()->set('lhe_csrf', bin2hex(random_bytes(32)));
+        }
         $data = [
+            'lheToken' => session()->get('lhe_csrf'),
             'user' => session()->get('user'),
             'units' => $this->lkeUnits(),
             'year' => $year,
@@ -150,7 +155,13 @@ class Inspektorat extends BaseController
         if (strtolower($this->request->getMethod()) !== 'post') {
             return $this->response->setStatusCode(405);
         }
-        Services::security()->verify($this->request);
+        $expected = session()->get('lhe_csrf');
+        $token = $this->request->getPost('lhe_csrf');
+        if (!is_string($expected) || !is_string($token) || !hash_equals($expected, $token)) {
+            $year = $this->lkeYear($this->request->getPost('tahun')) ?? (int) date('Y');
+            return redirect()->to(base_url('sakip/inspektorat/nilai-lhe') . '?tahun=' . $year)
+                ->with('lhe_error', 'Formulir kedaluwarsa. Nilai belum disimpan. Silakan isi kembali.');
+        }
         $unit = $this->request->getPost('unit');
         $year = $this->lkeYear($this->request->getPost('tahun'));
         $version = $this->request->getPost('versi');
