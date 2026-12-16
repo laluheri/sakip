@@ -3,6 +3,9 @@ $quarters = [1 => 'I · Januari–Maret', 2 => 'II · April–Juni', 3 => 'III �
 $plan = $isRenstra ? 'Renstra' : 'RPJMD';
 $kinds = ['TJ' => 'Tujuan ' . $plan, 'SS' => 'Sasaran ' . $plan, 'PR' => 'Program OPD',
     'KG' => 'Kegiatan', 'SK' => 'Subkegiatan'];
+if ($isRenstra) {
+    $rows = array_filter($rows, static fn($row) => $row['detail']->kategori !== 'TJ');
+}
 $annual = $quarter === 4;
 $number = static function ($value, $digits = 2) {
     return $value === null ? '–' : number_format((float) $value, $digits, ',', '.');
