@@ -51,6 +51,8 @@ $routes->get('sakip/emonev-renstra', 'Sakip\EmonevRpjmd::renstra');
 $routes->get('sakip/inspektorat', 'Sakip\Inspektorat::index', ['filter' => 'csrf']);
 $routes->get('sakip/inspektorat/dokumen', 'Sakip\Inspektorat::dokumen');
 $routes->post('sakip/inspektorat/simpan', 'Sakip\Inspektorat::simpan');
+$routes->get('sakip/inspektorat/nilai-lhe', 'Sakip\Inspektorat::nilaiLhe');
+$routes->post('sakip/inspektorat/nilai-lhe/simpan', 'Sakip\Inspektorat::simpanNilaiLhe');
 $routes->get('sakip/inspektorat/lke', 'Sakip\Inspektorat::lke', ['filter' => 'csrf']);
 $routes->post('sakip/inspektorat/lke/simpan', 'Sakip\Inspektorat::simpanLke');
 

@@ -277,6 +277,7 @@
                             </a>
                             <ul class="collapse">
                                 <li><a href="<?= base_url('sakip/inspektorat') ?>">Evaluasi Input OPD</a></li>
+                                <li><a href="<?= base_url('sakip/inspektorat/nilai-lhe') ?>">Nilai LHE</a></li>
                                 <li><a href="<?= base_url('sakip/laporan/dokumen') ?>">Dokumen LHE AKIP</a></li>
                             </ul>
                         </li>

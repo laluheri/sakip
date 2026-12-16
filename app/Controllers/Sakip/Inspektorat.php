@@ -114,6 +114,80 @@ class Inspektorat extends BaseController
         $this->show('sakip/dokumen_lhe_akip', $data);
     }
 
+    public function nilaiLhe()
+    {
+        if ($denied = $this->checkAccess()) {
+            return $denied;
+        }
+        $year = $this->lkeYear($this->request->getGet('tahun')) ?? (int) date('Y');
+        $db = Database::connect();
+        $ready = $db->tableExists('nilai_lhe');
+        $nilai = $ready ? array_column($db->table('nilai_lhe')->where('tahun', $year)->get()->getResult(), null, 'id_unit') : [];
+        $scores = [];
+        if ($db->tableExists('lke_akip')) {
+            $rows = $db->table('lke_akip')->select('id_unit, lembar')->where('tahun', $year)->get()->getResult();
+            foreach ($rows as $row) {
+                $sheet = json_decode($row->lembar, true);
+                $scores[$row->id_unit] = LkeAkipModel::scores($sheet['ratings'] ?? []);
+            }
+        }
+        $data = [
+            'user' => session()->get('user'),
+            'units' => $this->lkeUnits(),
+            'year' => $year,
+            'scores' => $scores,
+            'ready' => $ready,
+            'nilai' => $nilai,
+        ];
+        $this->show('sakip/nilai_lhe', $data);
+    }
+
+    public function simpanNilaiLhe()
+    {
+        if ($denied = $this->checkAccess()) {
+            return $denied;
+        }
+        if (strtolower($this->request->getMethod()) !== 'post') {
+            return $this->response->setStatusCode(405);
+        }
+        Services::security()->verify($this->request);
+        $unit = $this->request->getPost('unit');
+        $year = $this->lkeYear($this->request->getPost('tahun'));
+        $version = $this->request->getPost('versi');
+        $units = array_column($this->lkeUnits(), null, 'id_unit');
+        if (!is_string($unit) || !isset($units[$unit]) || !$year || !is_string($version)
+            || !ctype_digit($version) || (float) $version >= 4294967295) {
+            return $this->response->setStatusCode(400)->setBody('OPD, tahun, atau versi tidak valid.');
+        }
+        $back = redirect()->to(base_url('sakip/inspektorat/nilai-lhe') . '?tahun=' . $year)->withCookies();
+        $value = $this->request->getPost('nilai');
+        if (!is_string($value) || !preg_match('/^[0-9]{1,3}([.,][0-9]{1,2})?$/D', $value)
+            || (float) str_replace(',', '.', $value) > 100) {
+            return $back->with('lhe_error', 'Masukkan nilai 0 sampai 100 dengan maksimal dua angka desimal.');
+        }
+        $db = Database::connect();
+        if (!$db->tableExists('nilai_lhe')) {
+            return $back->with('lhe_error', 'Penyimpanan nilai belum tersedia.');
+        }
+        $data = [
+            'nilai' => str_replace(',', '.', $value),
+            'id_user' => session()->get('user')->id_user,
+            'diperbarui' => date('Y-m-d H:i:s'),
+            'versi' => (int) $version + 1,
+        ];
+        $key = ['id_unit' => $unit, 'tahun' => $year];
+        $table = $db->table('nilai_lhe');
+        if ((int) $version === 0) {
+            $db->query('INSERT INTO nilai_lhe (id_unit, tahun, nilai, id_user, diperbarui) VALUES (?, ?, ?, ?, ?)
+                ON DUPLICATE KEY UPDATE versi = versi', [$unit, $year, $data['nilai'], $data['id_user'], $data['diperbarui']]);
+        } else {
+            $table->where($key + ['versi' => (int) $version])->update($data);
+        }
+        return $db->affectedRows() === 1
+            ? $back->with('lhe_success', 'Nilai ' . $units[$unit]->unit . ' tahun ' . $year . ' berhasil disimpan.')
+            : $back->with('lhe_error', 'Nilai sudah berubah. Periksa nilai terbaru sebelum menyimpan ulang.');
+    }
+
     public function lke()
     {
         if ($denied = $this->checkAccess()) {
