@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Masuk ke Portal SAKIP Kabupaten Lombok Utara.">
-<title>Masuk | SAKIP LOTARA</title>
+<title>Masuk | SAKIP LOTARA Versi 2</title>
 <link rel="icon" href="<?= esc(base_url('favicon.ico')) ?>?v=lotara">
-<link rel="stylesheet" href="<?= esc(base_url('assets/landing/css/lotara-login.css'), 'attr') ?>">
+<link rel="stylesheet" href="<?= esc(base_url('assets/landing/css/lotara-login.css'), 'attr') ?>?v=2">
 <link rel="stylesheet" href="<?= esc(base_url('assets/landing/css/lotara-font.css'), 'attr') ?>">
 </head>
 <body>
@@ -14,7 +14,7 @@
     <section class="identity" aria-label="Tentang SAKIP Lombok Utara">
         <a class="brand" href="/">
             <span class="brand-emblem"><img src="<?= esc(base_url('assets/img/logo_lotara.png'), 'attr') ?>" alt="Lambang Kabupaten Lombok Utara"></span>
-            <span><span class="brand-region">PEMERINTAH KABUPATEN LOMBOK UTARA</span><strong>SAKIP <em>LOTARA</em></strong><small>Bagian Organisasi Sekretariat Daerah</small></span>
+            <span><span class="brand-region">PEMERINTAH KABUPATEN LOMBOK UTARA</span><strong>SAKIP <em>LOTARA</em> <span class="brand-version">Versi 2</span></strong><small>Bagian Organisasi Sekretariat Daerah</small></span>
         </a>
         <div class="identity-content">
             <div class="eyebrow"><span></span> PORTAL AKUNTABILITAS KINERJA</div>
