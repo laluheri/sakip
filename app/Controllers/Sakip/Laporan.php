@@ -1097,7 +1097,8 @@ class Laporan extends BaseController
 
         // region generate template
         \PhpOffice\PhpWord\Settings::setOutputEscapingEnabled(true);
-        $templateProcessor = new \App\Libraries\TemplateProcessor(FCPATH.'assets/template/PK.docx');
+        $pkTemplate = $unit->id_unit === OPD ? 'PK_Pemda.docx' : 'PK.docx';
+        $templateProcessor = new \App\Libraries\TemplateProcessor(FCPATH.'assets/template/'.$pkTemplate);
         $templateProcessor->setValue('periode_mulai', $renstraPeriode->periode_mulai);
         $templateProcessor->setValue('periode_selesai', $renstraPeriode->periode_selesai);
         $indexTahun = 1;
