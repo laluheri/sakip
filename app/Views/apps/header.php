@@ -7,7 +7,7 @@
     <meta http-equiv='expires' content='0'>
     <meta http-equiv='pragma' content='no-cache'>
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <title>Smart SAKIP</title>
+    <title>SAKIP LOTARA VERSI 2</title>
     <!-- plugins:css -->
     <link rel="stylesheet" href="<?php echo base_url("assets/css/bootstrap.min.css") ?>">
     <link href='https://fonts.googleapis.com/css?family=Open+Sans:400,300,600,700' rel='stylesheet' type='text/css'>
@@ -107,6 +107,11 @@
     <link rel="stylesheet" href="<?php echo base_url("assets/css/demo/nifty-demo.min.css") ?>">
     <link rel="stylesheet" href="<?php echo base_url("assets/css/demo/nifty-demo-icons.min.css") ?>">
     <!-- End layout styles -->
+    <style>
+        #navbar .brand-title{position:absolute;top:0;left:0;height:59px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:3px;padding-right:4px;white-space:nowrap}
+        #navbar .brand-text{font-size:16px;line-height:19px;font-weight:700}
+        #navbar .brand-version{font-size:10px;line-height:15px;font-weight:700;letter-spacing:.7px;background:#ffe68a;color:#183e2c;border-radius:4px;padding:0 6px}
+    </style>
     <link rel="icon" href="<?= esc(base_url('favicon.ico')) ?>?v=lotara">
     <script>
         base_url = "<?php echo base_url(); ?>";

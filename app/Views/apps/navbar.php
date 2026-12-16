@@ -5,9 +5,10 @@
         <!--================================-->
         <div class="navbar-header">
             <a href="<?php echo base_url('apps/dashboard') ?>" class="navbar-brand">
-                <img src="<?php echo base_url("assets/img/logo.png") ?>" alt="Silakip" class="brand-icon">
+                <img src="<?php echo base_url("assets/img/logo.png") ?>" alt="Lambang Lombok Utara" class="brand-icon">
                 <div class="brand-title">
-                    <span class="brand-text">Smart SAKIP</span>
+                    <span class="brand-text">SAKIP LOTARA</span>
+                    <span class="brand-version">VERSI 2</span>
                 </div>
             </a>
         </div>

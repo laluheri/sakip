@@ -35,11 +35,13 @@ $asset = static function ($p) { return esc(base_url($p), 'attr'); };
  .lhe-name{grid-column:2;grid-row:1}
  .lhe-ranking strong{font-size:20px}
 }
+.brand .brand-version{display:inline-block;vertical-align:middle;padding:3px 6px;border-radius:5px;background:#ffe68a;color:#183e2c;font-size:11px;font-weight:700;letter-spacing:.2px;line-height:1.15;white-space:nowrap}
+@media(max-width:480px){.navigation .brand .brand-version{font-size:10px;padding:2px 4px}}
 </style></head>
 <body>
 <header class="topbar">
  <div class="shell navigation">
-  <a class="brand" href="#beranda"><img src="<?= $asset('assets/img/logo_lotara.png') ?>" alt="Lambang Lombok Utara"><span><strong>SAKIP <em>LOTARA</em></strong><small>Pemerintah Kabupaten Lombok Utara</small></span></a>
+  <a class="brand" href="#beranda"><img src="<?= $asset('assets/img/logo_lotara.png') ?>" alt="Lambang Lombok Utara"><span><strong>SAKIP <em>LOTARA</em> <span class="brand-version">Versi 2</span></strong><small>Pemerintah Kabupaten Lombok Utara</small></span></a>
   <nav aria-label="Navigasi utama"><a href="#beranda">Beranda</a><a href="#kinerja">Kinerja OPD</a><a href="#bagan">Bagan Kinerja</a><a href="#perencanaan">RPJMD</a><a href="#dokumen-publik">Unduhan</a><a href="#layanan">Layanan</a></nav>
   <a class="button nav-login" href="/auth">Masuk <span aria-hidden="true">↗</span></a>
  </div>
@@ -207,7 +209,7 @@ $asset = static function ($p) { return esc(base_url($p), 'attr'); };
 <section id="login-form" class="login-section"><div class="shell login-layout"><div><span class="eyebrow">RUANG KERJA OPERATOR</span><h2>Kelola kinerja secara terintegrasi.</h2><p>Masuk menggunakan akun SAKIP perangkat daerah yang telah terdaftar.</p></div><div><a class="button login-cta" href="/auth">Masuk ke Portal SAKIP &rarr;</a></div></div></section>
 </main>
 <footer id="kontak">
- <div class="shell footer-main"><div><a class="brand" href="#beranda"><img src="<?= $asset('assets/img/logo_lotara.png') ?>" alt="Lambang Lombok Utara"><span><strong>SAKIP LOTARA</strong><small>Pemerintah Kabupaten Lombok Utara</small></span></a><p>Sistem Akuntabilitas Kinerja Instansi Pemerintah.</p></div><div><h3>Kontak</h3><p>Jl. Lapangan Supersemar, Tanjung, Kabupaten Lombok Utara, Nusa Tenggara Barat</p><a href="mailto:bagianorganisasi@lombokutarakab.go.id">bagianorganisasi@lombokutarakab.go.id</a></div><div><h3>Tautan</h3><a href="https://lombokutarakab.go.id">Website Pemerintah Daerah ↗</a><a href="/auth">Login SAKIP</a></div></div>
+ <div class="shell footer-main"><div><a class="brand" href="#beranda"><img src="<?= $asset('assets/img/logo_lotara.png') ?>" alt="Lambang Lombok Utara"><span><strong>SAKIP LOTARA <span class="brand-version">Versi 2</span></strong><small>Pemerintah Kabupaten Lombok Utara</small></span></a><p>Sistem Akuntabilitas Kinerja Instansi Pemerintah.</p></div><div><h3>Kontak</h3><p>Jl. Lapangan Supersemar, Tanjung, Kabupaten Lombok Utara, Nusa Tenggara Barat</p><a href="mailto:bagianorganisasi@lombokutarakab.go.id">bagianorganisasi@lombokutarakab.go.id</a></div><div><h3>Tautan</h3><a href="https://lombokutarakab.go.id">Website Pemerintah Daerah ↗</a><a href="/auth">Login SAKIP</a></div></div>
  <div class="shell copyright footer-bottom">
  <span>© <?= esc(date('Y')) ?> Pemerintah Kabupaten Lombok Utara.</span>
  <?php if (isset($visitorStats)): ?>
