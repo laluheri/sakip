@@ -13,7 +13,7 @@
                 </select>
                 <button class="btn btn-primary">Tampilkan</button>
             </form>
-            <h3>Rekap evaluasi perangkat daerah tahun <?= $year ?></h3>
+            <h3>Rekap NILAI LHE Perangkat Daerah</h3>
             <?php if (!$ready): ?><div class="alert alert-warning">Penyimpanan nilai belum tersedia. Jalankan migrasi Nilai LHE.</div><?php endif; ?>
             <?php if ($message = session()->getFlashdata('lhe_success')): ?><div class="alert alert-success"><?= esc($message) ?></div><?php endif; ?>
             <?php if ($message = session()->getFlashdata('lhe_error')): ?><div class="alert alert-danger"><?= esc($message) ?></div><?php endif; ?>
