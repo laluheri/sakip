@@ -52,7 +52,7 @@ $asset = static function ($p) { return esc(base_url($p), 'attr'); };
    <span class="eyebrow"><span class="status-dot"></span> PORTAL KINERJA PEMERINTAH DAERAH</span>
    <h1>Akuntabilitas kinerja,<br><span>untuk Lombok Utara.</span></h1>
    <p>Sistem Akuntabilitas Kinerja Instansi Pemerintah yang mengintegrasikan perencanaan, pengukuran, pemantauan, dan evaluasi kinerja perangkat daerah.</p>
-   <div class="hero-actions"><a class="button primary" href="#kinerja">Kinerja Perangkat Daerah <span>↓</span></a><a class="button primary" href="#bagan">Cascading dan Pohon Kinerja</a></div>
+   <div class="hero-actions"><a class="button primary" href="#kinerja">Kinerja Perangkat Daerah</a><a class="button primary" href="#bagan">Cascading dan Pohon Kinerja</a></div>
   </div>
   <aside class="hero-panel"><div class="panel-label">RPJMD · PERIODE AKTIF</div><div class="period"><?= esc($periodLabel) ?></div><div class="panel-rule"></div><span class="panel-label">VISI DAERAH</span><p><?= esc($visionText ?: 'Visi belum tersedia') ?></p><a href="#perencanaan">Lihat visi dan misi →</a></aside>
  </div>
