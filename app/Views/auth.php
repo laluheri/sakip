@@ -6,7 +6,7 @@
 <meta name="description" content="Masuk ke Portal SAKIP Kabupaten Lombok Utara.">
 <title>Masuk | SAKIP LOTARA Versi 2</title>
 <link rel="icon" href="<?= esc(base_url('favicon.ico')) ?>?v=lotara">
-<link rel="stylesheet" href="<?= esc(base_url('assets/landing/css/lotara-login.css'), 'attr') ?>?v=2">
+<link rel="stylesheet" href="<?= esc(base_url('assets/landing/css/lotara-login.css'), 'attr') ?>?v=3">
 <link rel="stylesheet" href="<?= esc(base_url('assets/landing/css/lotara-font.css'), 'attr') ?>">
 </head>
 <body>

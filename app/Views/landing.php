@@ -35,8 +35,8 @@ $asset = static function ($p) { return esc(base_url($p), 'attr'); };
  .lhe-name{grid-column:2;grid-row:1}
  .lhe-ranking strong{font-size:20px}
 }
-.brand .brand-version{display:inline-block;vertical-align:middle;padding:3px 6px;border-radius:5px;background:#ffe68a;color:#183e2c;font-size:11px;font-weight:700;letter-spacing:.2px;line-height:1.15;white-space:nowrap}
-@media(max-width:480px){.navigation .brand .brand-version{font-size:10px;padding:2px 4px}}
+.brand .brand-version{display:inline-block;vertical-align:middle;padding:3px 6px;border-radius:5px;background:#ffe68a;color:#183e2c;font-size:8px;font-weight:700;letter-spacing:.2px;line-height:1.15;white-space:nowrap}
+@media(max-width:480px){.navigation .brand .brand-version{font-size:8px;padding:2px 4px}}
 </style></head>
 <body>
 <header class="topbar">

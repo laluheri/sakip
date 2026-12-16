@@ -108,9 +108,10 @@
     <link rel="stylesheet" href="<?php echo base_url("assets/css/demo/nifty-demo-icons.min.css") ?>">
     <!-- End layout styles -->
     <style>
-        #navbar .brand-title{position:absolute;top:0;left:0;height:59px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:3px;padding-right:4px;white-space:nowrap}
+        #navbar .brand-title{height:59px;padding-left:20px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:2px;padding-right:4px;white-space:nowrap}
         #navbar .brand-text{font-size:16px;line-height:19px;font-weight:700}
-        #navbar .brand-version{font-size:10px;line-height:15px;font-weight:700;letter-spacing:.7px;background:#ffe68a;color:#183e2c;border-radius:4px;padding:0 6px}
+        #navbar .brand-version{font-size:8px;line-height:12px;font-weight:700;letter-spacing:.35px;background:#ffe68a;color:#183e2c;border-radius:2px;padding:0 3px}
+        #container.mainnav-sm #navbar .navbar-brand{display:none}
     </style>
     <link rel="icon" href="<?= esc(base_url('favicon.ico')) ?>?v=lotara">
     <script>
