@@ -28,7 +28,7 @@ $asset = static function ($p) { return esc(base_url($p), 'attr'); };
 .lhe-ranking strong{font-size:24px;font-variant-numeric:tabular-nums}
 .lhe-name{grid-column:1/-1;font-size:14px;font-weight:600;overflow-wrap:anywhere}
 .lhe-ranking li:first-child{background:var(--forest);color:white}
-.lhe-ranking li:first-child .lhe-position{background:#ffff00}
+.lhe-ranking li:first-child .lhe-position{background:transparent;width:auto;display:flex;gap:5px;color:#ffdc62}
 @media(max-width:960px){
  .lhe-ranking ol{grid-template-columns:1fr}
  .lhe-ranking li{grid-template-columns:auto 1fr auto;padding:12px}
@@ -88,7 +88,7 @@ $asset = static function ($p) { return esc(base_url($p), 'attr'); };
   <ol>
    <?php foreach ($lheRanking as $index => $entry): ?>
    <li>
-    <span class="lhe-position" aria-label="Peringkat <?= $index + 1 ?>"><?= $index + 1 ?></span>
+    <span class="lhe-position" aria-label="Peringkat <?= $index + 1 ?>"><?php if ($index === 0): ?><svg width="24" height="30" viewBox="0 0 24 30" aria-hidden="true"><path fill="#ef6656" d="M1 1h7l7 12H8z"/><path fill="#8ccef8" d="M16 1h7l-7 12H9z"/><circle cx="12" cy="19" r="10" fill="#ffd24a" stroke="#fff0a3"/><circle cx="12" cy="19" r="7.5" fill="none" stroke="#c38112"/><path fill="#995b04" d="m12 13.5 1.6 3.5 3.9.4-2.9 2.7.8 3.8-3.4-2-3.4 2 .8-3.8-2.9-2.7 3.9-.4z"/></svg><?php endif; ?><?= $index + 1 ?></span>
     <strong><?= number_format((float) $entry->nilai, 2, ',', '.') ?></strong>
     <span class="lhe-name"><?= esc($entry->unit) ?></span>
    </li>
