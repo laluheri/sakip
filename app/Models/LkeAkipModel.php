@@ -112,6 +112,26 @@ class LkeAkipModel extends Model
         return $clean;
     }
 
+    // Batas atas inklusif, diurutkan dari nilai terendah.
+    public const FINAL_GRADES = [
+        'D'  => [30, 'Sangat Kurang'],
+        'C'  => [50, 'Kurang'],
+        'CC' => [60, 'Cukup'],
+        'B'  => [70, 'Baik'],
+        'BB' => [80, 'Sangat Baik'],
+        'A'  => [90, 'Memuaskan'],
+        'AA' => [100, 'Sangat Memuaskan'],
+    ];
+
+    public static function finalGrade(?float $score): ?string
+    {
+        if ($score === null || $score < 0) return null;
+        foreach (self::FINAL_GRADES as $grade => [$maximum]) {
+            if ($score <= $maximum) return $grade;
+        }
+        return null;
+    }
+
     public static function scores(array $ratings): array
     {
         $components = [];
@@ -129,15 +149,7 @@ class LkeAkipModel extends Model
             $components[$id] = round($sum, 2);
         }
         $total = $complete ? round(array_sum($components), 2) : null;
-        $predicate = null;
-        if ($total !== null) {
-            foreach (['AA' => 90, 'A' => 80, 'BB' => 70, 'B' => 60, 'CC' => 50, 'C' => 30, 'D' => 0] as $grade => $minimum) {
-                if ($total > $minimum) {
-                    $predicate = $grade;
-                    break;
-                }
-            }
-        }
+        $predicate = self::finalGrade($total);
         return compact('components', 'total', 'predicate');
     }
 

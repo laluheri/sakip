@@ -1,3 +1,4 @@
+<?php $grades = \App\Models\LkeAkipModel::FINAL_GRADES; ?>
 <div id="page-head">
     <div id="page-title"><h1 class="page-header">Nilai LHE</h1></div>
 </div>
@@ -19,7 +20,7 @@
             <?php if ($message = session()->getFlashdata('lhe_error')): ?><div class="alert alert-danger"><?= esc($message) ?></div><?php endif; ?>
             <div class="table-responsive">
                 <table class="table table-striped table-bordered">
-                    <thead><tr><th>Perangkat Daerah</th><th>Nilai</th></tr></thead>
+                    <thead><tr><th>Perangkat Daerah</th><th>Nilai</th><th>Grade</th><th>Predikat</th></tr></thead>
                     <tbody>
                     <?php foreach ($units as $opd): ?>
                         <?php $result = $scores[$opd->id_unit] ?? null; ?>
@@ -27,6 +28,7 @@
                             <th scope="row"><?= esc($opd->unit) ?></th>
                             <td>
                                 <?php $saved = $nilai[$opd->id_unit] ?? null; ?>
+                                <?php $grade = \App\Models\LkeAkipModel::finalGrade($saved->nilai ?? null); ?>
                                 <strong><?= $saved ? number_format($saved->nilai, 2, ',', '.') : 'Belum diisi' ?></strong>
                                 <?php if (!$saved && isset($result['total'])): ?>
                                     <small class="text-muted">Referensi LKE <?= number_format($result['total'], 2, ',', '.') ?></small>
@@ -45,10 +47,13 @@
                                                 title="Nilai 0 sampai 100, maksimal dua angka desimal"
                                                 value="<?= $saved ? number_format($saved->nilai, 2, ',', '.') : '' ?>">
                                             <button class="btn btn-success" type="submit">Simpan</button>
+                                            <output aria-live="polite"></output>
                                         </form>
                                     </details>
                                 <?php endif; ?>
                             </td>
+                            <td><strong><?= $grade ?? '—' ?></strong></td>
+                            <td><?= $grades[$grade][1] ?? '—' ?></td>
                         </tr>
                     <?php endforeach; ?>
                     </tbody>
@@ -57,3 +62,16 @@
         </div>
     </section>
 </div>
+<script>
+(() => {
+    const grades = Object.entries(<?= json_encode($grades) ?>);
+    document.querySelectorAll('#page-content input[name="nilai"]').forEach(input => {
+        input.addEventListener('input', () => {
+            const score = Number(input.value.replace(',', '.'));
+            const match = input.validity.valid && grades.find(([, [limit]]) => score <= limit);
+            input.form.querySelector('output').textContent = match
+                ? 'Pratinjau ' + match[0] + ' · ' + match[1][1] : '';
+        });
+    });
+})();
+</script>

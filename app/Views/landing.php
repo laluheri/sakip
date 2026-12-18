@@ -22,18 +22,24 @@ $asset = static function ($p) { return esc(base_url($p), 'attr'); };
 #document-filters select[data-field="year"]{height:46px;border-color:#b4cebe;color:var(--forest)}
 .lhe-ranking{margin:24px 0}
 .lhe-ranking h3{margin:0 0 12px;color:var(--forest);font-size:20px}
-.lhe-ranking ol{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;padding:0;margin:0;list-style:none}
-.lhe-ranking li{display:grid;grid-template-columns:auto 1fr;align-content:start;align-items:center;gap:12px;padding:16px;border:1px solid var(--line);border-radius:14px;color:var(--forest);background:white}
+.lhe-ranking ol{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;padding:0;margin:0;list-style:none}
+.lhe-ranking li{display:grid;grid-template-columns:auto 1fr;grid-template-rows:32px 1fr auto;align-items:center;gap:12px 8px;padding:16px;border:1px solid var(--line);border-radius:14px;color:var(--forest);background:white}
 .lhe-position{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--paper);color:var(--forest);font-weight:700}
-.lhe-ranking strong{font-size:24px;font-variant-numeric:tabular-nums}
-.lhe-name{grid-column:1/-1;font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.lhe-ranking strong{grid-column:2;grid-row:1;justify-self:end;font-size:24px;font-variant-numeric:tabular-nums;line-height:1}
+.lhe-name{grid-column:1/-1;grid-row:2;align-self:start;font-size:14px;font-weight:600;line-height:1.45;overflow-wrap:anywhere}
+.lhe-grade{grid-column:1/-1;grid-row:3;display:flex;align-items:center;gap:8px;font-size:13px;line-height:1.3;border-top:1px solid var(--line);padding-top:10px}
+.lhe-grade b{flex:0 0 34px;text-align:center;padding:5px 0;border-radius:6px;background:var(--paper);color:var(--forest)}
+.lhe-ranking li:first-child .lhe-grade{border-color:rgba(255,255,255,.25)}
+.lhe-ranking li:first-child .lhe-grade b{background:#ffdc62}
 .lhe-ranking li:first-child{background:var(--forest);color:white}
 .lhe-ranking li:first-child .lhe-position{background:transparent;width:auto;display:flex;gap:5px;color:#ffdc62}
 @media(max-width:960px){
  .lhe-ranking ol{grid-template-columns:1fr}
- .lhe-ranking li{grid-template-columns:auto 1fr auto;padding:12px}
+ .lhe-ranking li{grid-template-columns:44px minmax(0,1fr) auto;grid-template-rows:auto auto;gap:6px 10px;padding:12px}
+ .lhe-position{grid-column:1;grid-row:1/3;justify-self:center}
  .lhe-name{grid-column:2;grid-row:1}
- .lhe-ranking strong{font-size:20px}
+ .lhe-grade{grid-column:2/-1;grid-row:2;border:0;padding:0}
+ .lhe-ranking strong{grid-column:3;font-size:20px}
 }
 .brand .brand-version{display:inline-block;vertical-align:middle;padding:3px 6px;border-radius:5px;background:#ffe68a;color:#183e2c;font-size:8px;font-weight:700;letter-spacing:.2px;line-height:1.15;white-space:nowrap}
 @media(max-width:480px){.navigation .brand .brand-version{font-size:8px;padding:2px 4px}}
@@ -93,6 +99,10 @@ $asset = static function ($p) { return esc(base_url($p), 'attr'); };
     <span class="lhe-position" aria-label="Peringkat <?= $index + 1 ?>"><?php if ($index === 0): ?><svg width="24" height="30" viewBox="0 0 24 30" aria-hidden="true"><path fill="#ef6656" d="M1 1h7l7 12H8z"/><path fill="#8ccef8" d="M16 1h7l-7 12H9z"/><circle cx="12" cy="19" r="10" fill="#ffd24a" stroke="#fff0a3"/><circle cx="12" cy="19" r="7.5" fill="none" stroke="#c38112"/><path fill="#995b04" d="m12 13.5 1.6 3.5 3.9.4-2.9 2.7.8 3.8-3.4-2-3.4 2 .8-3.8-2.9-2.7 3.9-.4z"/></svg><?php endif; ?><?= $index + 1 ?></span>
     <strong><?= number_format((float) $entry->nilai, 2, ',', '.') ?></strong>
     <span class="lhe-name"><?= esc($entry->unit) ?></span>
+    <?php $grade = \App\Models\LkeAkipModel::finalGrade($entry->nilai); ?>
+    <?php if ($grade !== null): ?>
+    <span class="lhe-grade"><b><?= esc($grade) ?></b> <?= esc(\App\Models\LkeAkipModel::FINAL_GRADES[$grade][1]) ?></span>
+    <?php endif; ?>
    </li>
    <?php endforeach; ?>
   </ol>
