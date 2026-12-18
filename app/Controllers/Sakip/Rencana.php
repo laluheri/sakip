@@ -89,7 +89,7 @@ class Rencana extends BaseController
         $data['kategori_unit'] = $kategori_unit;
 
         $this->addPlugins(BaseController::$PLUGINS_MENTION_TRIBUTE);
-        $this->addScript("assets/apps/sakip/rencana.js");
+        $this->addScript(base_url("assets/apps/sakip/rencana.js")."?v=".filemtime(FCPATH."assets/apps/sakip/rencana.js"));
         $this->show('sakip/rencana', $data);
     }
 
@@ -200,7 +200,7 @@ class Rencana extends BaseController
         $data['semester'] = $this->renstramodel->getSemester();
         $data['satuan'] = $this->renstramodel->getSatuan(array("is_aktif"=>"1"));
 
-        $this->addScript("assets/apps/sakip/rencana_anggaran.js");
+        $this->addScript(base_url("assets/apps/sakip/rencana_anggaran.js")."?v=".filemtime(FCPATH."assets/apps/sakip/rencana_anggaran.js"));
         $this->show('sakip/rencana_anggaran', $data);
     }
 
@@ -351,7 +351,12 @@ class Rencana extends BaseController
             $dataRenstra['formula'] = html_entity_decode($_REQUEST['formula']);
         }
 
-        $result = $this->renstramodel->insertData('renstra_detail', $dataRenstra, $where);
+        if (!$where && in_array($dataRenstra['kategori'], ['PR','KG','SK'], true)) {
+            // An order or ID collision must never replace a previous plan.
+            $result = \Config\Database::connect()->table('renstra_detail')->insert($dataRenstra);
+        } else {
+            $result = $this->renstramodel->insertData('renstra_detail', $dataRenstra, $where);
+        }
 
         if(!empty($_REQUEST['formula']) && !empty($_REQUEST['formula_variabel'])){
             $variabel = json_decode($_REQUEST['formula_variabel'], true);

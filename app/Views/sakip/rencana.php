@@ -184,7 +184,6 @@
                                 <span class="text-danger">
                                     <br>* Jika pilihan uraian belum ada, silakan 
                                     melakukan setting urusan Perangkat Daerah pada menu Setting > Perangkat Daerah
-                                    <br>** Sistem hanya menampilkan uraian yang belum ada pada daftar perencanaan
                                 </span> 
                             </label>
                         <select class="form-control" name="kode_unsur" id="kode_unsur" style="width: 100%">

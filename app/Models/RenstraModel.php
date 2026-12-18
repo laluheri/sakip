@@ -1208,7 +1208,7 @@ AND id_unit NOT IN ('P010') AND (id_rpjmd ='".$data['id_detail_renstra']."' OR i
         if (isset($data['tag']) && $data['tag']) $builder->where('m_kode_unsur.tag',$data['tag']);
         if (isset($data['id_parent']) && $data['id_parent']) $builder->where('m_kode_unsur.id_parent',$data['id_parent']);
         if (isset($data['id_unit']) && $data['id_unit']) $builder->where('m_unit_unsur.id_unit',$data['id_unit']);
-        if (isset($data['id_renstra']) &&!empty($data['id_renstra'])){
+        if (!in_array($data['tag'] ?? '', ['PR', 'KG', 'SK'], true) && !empty($data['id_renstra'])) {
             $builder->where("m_kode_unsur.kode_unsur NOT IN (select a.kode_unsur 
             FROM renstra_detail a where  a.id_unit='".$data['id_unit']."' 
             AND a.id_renstra='".$data['id_renstra']."' and a.is_aktif=1 AND a.kode_unsur is not null) ");
