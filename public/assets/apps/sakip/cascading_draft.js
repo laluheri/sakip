@@ -18,6 +18,23 @@ $(document).ready(function () {
     const endpoint = base_url.replace(/\/$/, '') + '/sakip/draft';
     let draftNodes = [];
     var chart, loadVersion = 0;
+    var showIndicators = true;
+    let fullTree = [];
+    function visibleTree() {
+        if (showIndicators) return fullTree;
+        const byId = new Map(fullTree.map(n => [n.id, n]));
+        return fullTree.filter(n => n.kategori !== 'INDIKATOR' || !n.parentId).map(n => {
+            let parent = byId.get(n.parentId);
+            while (parent?.kategori === 'INDIKATOR' && parent.parentId) parent = byId.get(parent.parentId);
+            return {...n, parentId: parent?.id ?? null};
+        });
+    }
+    $(".btn-indicators").click(function () {
+        showIndicators = !showIndicators;
+        $(this).attr("aria-pressed", String(showIndicators))
+            .text(showIndicators ? "Indikator: On" : "Indikator: Off");
+        if (chart) chart.data(visibleTree()).render().fit();
+    });
 
     function reloadTree() {
         initTree($("#formFilter [name='id_renstra']").val(), $("#formFilter [name='id_unit']").val());
@@ -28,15 +45,40 @@ $(document).ready(function () {
         if (token) $('#draft-token').prop('defaultValue', token).val(token);
     }
 
+    const indicatorList = $('#draft-indicators');
+    function numberIndicators() {
+        indicatorList.children().each(function (i) {
+            const label = 'Indikator ' + (i + 1);
+            $(this).find('textarea').attr({'aria-label': label, placeholder: label});
+            $(this).find('button').attr('aria-label', 'Hapus ' + label);
+        });
+    }
+    function addIndicator(value) {
+        const row = $('<div style="display:flex;gap:8px;margin-bottom:8px;align-items:center">').appendTo(indicatorList);
+        const field = $('<textarea rows="2" class="form-control">').val(value).appendTo(row);
+        $('<button type="button" class="btn btn-sm btn-danger">Hapus</button>').appendTo(row).on('click', function () {
+            if (indicatorList.children().length === 1) field.val('').focus();
+            else row.remove();
+            numberIndicators();
+        });
+        return field;
+    }
+    $('#add-indicator').on('click', function () {
+        addIndicator('').focus();
+        numberIndicators();
+    });
     function openDraft(existing, parentId) {
         draftForm.reset();
+        indicatorList.empty();
+        const lines = (existing?.indikator || '').split(/\r\n?|\n/).filter(line => line.trim());
+        (lines.length ? lines : ['']).forEach(addIndicator);
+        numberIndicators();
         draftForm.elements.id_unit.value = $("#formFilter [name='id_unit']").val();
         draftForm.elements.id_renstra.value = $("#formFilter [name='id_renstra']").val();
         $('#modal_add_node .modal-title').text(existing ? 'Edit Simpul Pohon Kinerja' : 'Tambah Simpul Pohon Kinerja');
         if (existing) {
             draftForm.elements.id_draft_renstra.value = existing.id_draft_renstra;
             draftForm.elements.uraian.value = existing.uraian ?? '';
-            draftForm.elements.indikator.value = existing.indikator ?? '';
             parentId = existing.id_parent || '0';
         }
 
@@ -56,7 +98,7 @@ $(document).ready(function () {
                 ancestor = String(byId.get(ancestor).id_parent);
             }
             if (existing && seen.has(String(existing.id_draft_renstra))) continue;
-            const label = [node.nomor_urut, node.uraian].filter(Boolean).join(' · ');
+            const label = [node.nomor_urut, node.kategori === 'INDIKATOR' ? 'Indikator' : '', node.uraian].filter(Boolean).join(' · ');
             parentSelect.append(new Option(label, nodeId));
         }
         if (existing && parentId !== '0' && !byId.has(String(parentId))) {
@@ -121,14 +163,15 @@ $(document).ready(function () {
                     roots.forEach(function(d){d.parentId=rootId;});
                     dataFlattened.unshift({id:rootId,parentId:null,uraian:$("#formFilter [name='id_unit'] option:selected").text().trim(),nomor_urut:"Pohon Kinerja",id_unit:id_unit,_source:"synthetic"});
                 }
+                fullTree = dataFlattened;
                 chart = new d3.OrgChart()
                     .container('#div-sakip')
-                    .data(dataFlattened)
+                    .data(visibleTree())
                     .initialZoom(0.5)
                     .childrenMargin(function (d) {return 40;})
                     .compactMarginBetween(function (d) {return 15;})
                     .compactMarginPair(function (d) {return 80;})
-                    .layout("left")
+                    .layout("top")
                     .compact(false)
                     .buttonContent(({ node, state }) => {
                         return `<div style="color:#222;border-radius:5px;padding:3px;font-size:14px;margin:auto auto;background-color:#EEE;border: 1px solid #CCC"> <span style="font-size:9px">${
@@ -138,25 +181,23 @@ $(document).ready(function () {
                         }</span> ${node.data._directSubordinates}  </div>`;
                     })
                     .nodeHeight(function (d) {
-                        if(d.data.indikator) return 375;
+                        if(showIndicators && d.data.indikator) return 375;
                         else return 175;
                     })
                     .nodeWidth(function (d) {return 300;})
                     .nodeContent(function (d, i, arr, state) {
-                        if(d.data.indikator) d.height = 375;
-                        else d.height = 175;
-
+                        const isIndicator = d.data.kategori === 'INDIKATOR';
                         var indikator = `<div style="height:190px;margin-top:10px;padding:5px;background-color:#e9fdff;border:1px solid #cdcdcd;border-radius:5px;overflow:auto;">
-                            ${d.data.indikator ? escapeHtml(d.data.indikator).replace(/(?:\r\n|\r|\n)/g, '<br>') : ''}
+                            ${d.data.indikator ? '• ' + escapeHtml(d.data.indikator).replace(/(?:\r\n|\r|\n)/g, '<br>• ') : ''}
                         </div>`;
 
                         return `<div style="background-color:transparent;margin-left:1px;height:${d.height}px;border-radius:4px;overflow:visible;">
-                            <div class="card-main" style="height:175px;padding-top:0px;background-color:white;position:relative;">
-                                <div style="background-color:#5e5e5e;height:10px;width:${d.width - 2}px;border-radius:1px"></div>
+                            <div class="card-main" style="height:175px;padding-top:0px;background-color:${isIndicator ? '#e0f7f3' : 'white'};position:relative;">
+                                <div style="background-color:${isIndicator ? '#0f766e' : '#5e5e5e'};height:10px;width:${d.width - 2}px;border-radius:1px"></div>
                                 <div style="padding:20px; text-align:center;">
                                    <div style="line-height: 1.5">${d.data.id_unit != id_unit ? escapeHtml(d.data.unit) : ""}</div>
-                                   <div style="color:#404040;font-size:16px;margin-top:4px"> ${escapeHtml(d.data.nomor_urut)} </div>
-                                   <div style="color:#111672;font-size:16px;font-weight:bold"> ${escapeHtml(d.data.uraian)} </div>
+                                   <div style="color:#404040;font-size:16px;margin-top:4px">${d.data.kategori === 'INDIKATOR' ? 'Indikator · ' : ''}${escapeHtml(d.data.nomor_urut)} </div>
+                                   <div style="color:${isIndicator ? '#134e4a' : '#111672'};font-size:16px;font-weight:bold"> ${escapeHtml(d.data.uraian)} </div>
                                 </div>
                                 
                                 <div class="text-center" style="display:${d.data._source ? 'none' : 'block'};position: absolute; margin-left:auto; margin-right:auto; bottom: -10px; left: 0; right: 0;">
@@ -165,7 +206,7 @@ $(document).ready(function () {
                                </div>
                                 <button class="btn btn-xs btn-circle btn-danger btn-delete" data-id="${d.id}" style="display:${d.data._source ? 'none' : 'block'};position: absolute; right: -10px; top: -15px;"><i class="fa fa-close"></i></button>
                             </div>
-                            ${d.data.indikator ? indikator : ""}
+                            ${showIndicators && d.data.indikator ? indikator : ""}
                         </div>`;
                     })
                     .onNodeClick(function (d){
@@ -280,6 +321,8 @@ $(document).ready(function () {
     reloadTree();
     $("#modal_add_node form").submit(function (e){
         e.preventDefault();
+        draftForm.elements.indikator.value = indicatorList.find('textarea').get()
+            .map(field => field.value.trim()).filter(Boolean).join('\n');
         var btn = $("#modal_add_node form button");
         btn.prop("disabled",true);
         $.ajax({

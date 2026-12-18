@@ -128,18 +128,30 @@ class Draft extends BaseController {
                 'id_parent' => $parent === '0' ? null : $parent,
                 'urut' => $order,
                 'uraian' => trim($description),
-                'indikator' => trim($indicator),
+                'indikator' => '',
                 'user_id' => $_SESSION['user']->id_user,
                 'last_update' => date('Y-m-d H:i:s'),
             ];
             if ($existing) {
-                return $model->update($id, $data) ? $this->success : $this->failed['message'];
+                if (!$model->update($id, $data)) return $this->failed['message'];
+            } else {
+                $id = bin2hex(random_bytes(16));
+                if (!$model->insert($data + ['id_draft_renstra'=>$id, 'id_renstra'=>$period,
+                    'id_unit'=>$unit, 'id_daerah'=>1])) return $this->failed['message'];
             }
-            $data['id_draft_renstra'] = bin2hex(random_bytes(16));
-            $data['id_renstra'] = $period;
-            $data['id_unit'] = $unit;
-            $data['id_daerah'] = 1;
-            return $model->insert($data) ? $this->success : $this->failed['message'];
+            $last = 0;
+            foreach ($nodes as $node) {
+                if ($node->id_parent === $id) $last = max($last, (int) $node->urut);
+            }
+            foreach (preg_split('/\s*\R\s*/u', trim($indicator), -1, PREG_SPLIT_NO_EMPTY) as $title) {
+                if (!$model->insert([
+                    'id_draft_renstra'=>bin2hex(random_bytes(16)), 'id_parent'=>$id,
+                    'kategori'=>'INDIKATOR', 'uraian'=>$title, 'urut'=>++$last,
+                    'id_renstra'=>$period, 'id_unit'=>$unit, 'id_daerah'=>$existing->id_daerah ?? 1,
+                    'user_id'=>$data['user_id'], 'last_update'=>$data['last_update']
+                ])) return $this->failed['message'];
+            }
+            return $this->success;
         });
     }
 

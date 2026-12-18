@@ -5,6 +5,7 @@
  const tabs = document.querySelectorAll('#bagan [data-chart]');
  const intro = byId('info').textContent;
  let chart = 'cascading', request;
+ let showIndicators = true;
  function add(parent, tag, text) {
    const el = document.createElement(tag);
    if (text) el.textContent = text;
@@ -52,7 +53,7 @@
    const result = nodes.map(node => ({...node, indicators: []}));
    nodes.forEach((node, parent) => {
      node.indicators.forEach(title => result.push({
-       label: 'Indikator', title, parent, unit: '', indicators: []
+       label: 'Indikator', indicatorLeaf: true, title, parent, unit: '', indicators: []
      }));
    });
    return result;
@@ -106,15 +107,16 @@
    return data;
  }
  function card(n,draft) {
-   const label = draft ? n.number : n.label+(n.category !== 'VS' && n.code ? ' - '+n.code : '');
+   const isIndicator = draft && (n.category === 'INDIKATOR' || n.indicatorLeaf);
+   const label = draft ? (n.label === 'Indikator' ? 'Indikator · ' : '') + n.number : n.label+(n.category !== 'VS' && n.code ? ' - '+n.code : '');
    const unitName = n.unit && n.unit.trim().toUpperCase() !== unit.selectedOptions[0].textContent.trim().toUpperCase() ? n.unit : '';
    const caption = `<div style="color:#404040;font-size:16px;margin-top:4px">${escape(label)}</div>`;
-   const title = `<div style="color:#111672;font-size:16px;font-weight:bold">${escape(n.title)}</div>`;
-   const indicator = draft && n.indicators.length ?
+   const title = `<div style="color:${isIndicator ? '#134e4a' : '#111672'};font-size:16px;font-weight:bold">${escape(n.title)}</div>`;
+   const indicator = draft && showIndicators && n.indicators.length ?
      `<div style="height:190px;margin-top:10px;padding:5px;background:#e9fdff;border:1px solid #cdcdcd;border-radius:5px;overflow:auto;white-space:pre-line">${escape(n.indicators.join('\n'))}</div>` : '';
    return `<div style="margin-left:1px;font:14px/1.4 Arial;color:#333;overflow-wrap:anywhere">
-     <div style="height:175px;box-sizing:border-box;background:white;border:1px solid lightgray">
-       <div style="background:${draft ? '#5e5e5e' : colors[n.category] || '#5e5e5e'};height:10px"></div>
+     <div style="height:175px;box-sizing:border-box;background:${isIndicator ? '#e0f7f3' : 'white'};border:1px solid lightgray">
+       <div style="background:${isIndicator ? '#0f766e' : draft ? '#5e5e5e' : colors[n.category] || '#5e5e5e'};height:10px"></div>
        <div style="padding:20px;text-align:center;max-height:162px;box-sizing:border-box;overflow:auto">
          <div>${escape(unitName)}</div>${draft ? caption+title : title+caption}
        </div>
@@ -146,14 +148,33 @@
  function draw() {
    const draft = chart === 'pohon';
    const data = graphData(records);
+   const indicatorButton = graph.querySelector('[data-tool=indicators]');
+   indicatorButton.hidden = !draft;
+   function visibleData() {
+     indicatorButton.textContent = showIndicators ? 'Indikator: On' : 'Indikator: Off';
+     indicatorButton.setAttribute('aria-pressed', String(showIndicators));
+     if (!draft || showIndicators) return data;
+     const byId = new Map(data.map(n => [n.id, n]));
+     const hidden = n => n && n.parentId != null && (n.indicatorLeaf || n.category === 'INDIKATOR');
+     return data.filter(n => !hidden(n)).map(n => {
+       let parent = byId.get(n.parentId);
+       while (hidden(parent)) parent = byId.get(parent.parentId);
+       return {...n, parentId: parent?.id ?? null};
+     });
+   }
+   indicatorButton.onclick = () => {
+     showIndicators = !showIndicators;
+     detail.hidden = true;
+     diagram.data(visibleData()).render().fit();
+   };
    graph.hidden = false;
    direction = 0;
    graph.querySelector('[data-tool=compact]').setAttribute('aria-pressed','false');
-   diagram = new d3.OrgChart().container('#bagan-canvas').data(data)
+   diagram = new d3.OrgChart().container('#bagan-canvas').data(visibleData())
      .svgHeight(canvas.clientHeight).initialZoom(draft ? 0.5 : 0.7)
-     .nodeWidth(()=>300).nodeHeight(d=> draft && d.data.indicators.length ? 375 : 175)
+     .nodeWidth(()=>300).nodeHeight(d=> draft && showIndicators && d.data.indicators.length ? 375 : 175)
      .childrenMargin(()=>40).compactMarginBetween(()=>15).compactMarginPair(()=>80)
-     .layout(draft ? 'left' : 'top').compact(false)
+     .layout('top').compact(false)
      .buttonContent(({node})=>`<div style="text-align:center;color:#222;border-radius:5px;padding:3px;font-size:14px;background:#eee;border:1px solid #ccc">${node.children ? '−' : '+'} ${node.data._directSubordinates}</div>`)
      .nodeContent(d=>card(d.data,draft))
      .onNodeClick(id=>{

@@ -9,7 +9,7 @@ class BaganPublikModel extends Model
     {
         if ($chart === 'pohon') {
             $rows = $this->db->table('renstra_draft')
-                ->select('id_draft_renstra AS id, id_parent AS parent, uraian, indikator')
+                ->select('id_draft_renstra AS id, id_parent AS parent, uraian, indikator, kategori')
                 ->where(['id_renstra' => $period, 'id_unit' => $unit->id_unit])
                 ->orderBy('urut')->orderBy('id_draft_renstra')->get()->getResult();
         } else {
@@ -56,10 +56,10 @@ class BaganPublikModel extends Model
             if (!empty($row->is_indikator)) continue;
             $positions[$row->id] = count($nodes);
             $nodes[] = [
-                'label' => $this->plain($row->jenis ?? 'Simpul'),
+                'label' => ($row->kategori ?? '') === 'INDIKATOR' ? 'Indikator' : $this->plain($row->jenis ?? 'Simpul'),
                 'title' => $this->plain($row->uraian),
                 'unit' => $this->plain($row->unit ?? ''),
-                'indicators' => empty($row->indikator) ? [] : [$this->plain($row->indikator)],
+                'indicators' => preg_split('/\s*\R\s*/u', $this->plain($row->indikator), -1, PREG_SPLIT_NO_EMPTY),
                 'category' => $row->kategori ?? '',
                 'code' => isset($row->urut) ? trim($row->kode_urut . '.' . $row->urut, '.') : '',
                 'metrics' => [],

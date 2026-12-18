@@ -48,6 +48,7 @@
             <div style="position: absolute; bottom: 0; right: 10px; width: 100px; text-align: right;">
                 <button type="button" class="btn btn-xs btn-mint btn-block btn-add-node mb-5" style="margin-bottom: 5px;" disabled><i class="fa fa-plus"></i> Tambah</button>
 
+                <button type="button" class="btn btn-xs btn-mint btn-block btn-indicators" aria-pressed="true" style="margin-bottom: 5px;">Indikator: On</button>
                 <button class="btn btn-xs btn-mint btn-block btn-compact" style="margin-bottom: 5px;"><i class="fa fa-sitemap"></i> Compact</button>
                 <button class="btn btn-xs btn-mint btn-block btn-swap" style="margin-bottom: 5px;"><i class="fa fa-retweet"></i> Swap</button>
                 <button class="btn btn-xs btn-mint btn-block btn-expand" style="margin-bottom: 5px;"><i class="fa fa-angle-double-up"></i> Expand</button>
@@ -87,7 +88,10 @@
                     </div>
                     <div class="form-group">
                         <label>Indikator</label>
-                        <textarea name="indikator" class="form-control" rows="5"></textarea>
+                        <small class="help-block">Setiap baris menjadi indikator baru. Untuk mengubah indikator yang sudah tersimpan, klik pensil pada kotak indikator.</small>
+                        <textarea hidden name="indikator"></textarea>
+                        <div id="draft-indicators"></div>
+                        <button type="button" class="btn btn-sm btn-mint" id="add-indicator">+ Tambah Indikator</button>
                     </div>
                 </div>
                 <div class="modal-footer">

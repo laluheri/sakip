@@ -35,6 +35,7 @@
       <button type="button" data-tool="zoomIn" aria-label="Perbesar">+</button>
       <button type="button" data-tool="zoomOut" aria-label="Perkecil">−</button>
       <button type="button" data-tool="fit">Pas layar</button>
+      <button type="button" data-tool="indicators" hidden aria-pressed="true">Indikator</button>
       <button type="button" data-tool="compact" aria-pressed="false">Compact</button>
       <button type="button" data-tool="swap">Swap</button>
       <button type="button" data-tool="expand">Expand</button>
@@ -119,6 +120,7 @@
  #bagan [data-tool=expand]{bottom:74px}
  #bagan [data-tool=swap]{bottom:106px}
  #bagan [data-tool=compact]{bottom:138px}
+ #bagan [data-tool=indicators]{bottom:170px}
 }
 </style>
 <script defer src="/assets/js/jquery.min.js"></script>
@@ -126,4 +128,4 @@
 <script defer src="/assets/vendors/d3-orgchart/d3.v7.min.js"></script>
 <script defer src="/assets/vendors/d3-orgchart/d3-org-chart@2.js"></script>
 <script defer src="/assets/vendors/d3-orgchart/d3-flextree.js"></script>
-<script defer src="/assets/landing/bagan-publik.js?v=2"></script>
+<script defer src="/assets/landing/bagan-publik.js?v=6"></script>
