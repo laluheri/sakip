@@ -91,7 +91,7 @@ $asset = static function ($p) { return esc(base_url($p), 'attr'); };
  </form>
  <?php endif; ?>
  <section class="lhe-ranking" aria-labelledby="lhe-heading">
-  <h3 id="lhe-heading">Peringkat LHE &middot; <?= (int) $rankingYear ?></h3>
+  <h3 id="lhe-heading">Predikat LHE AKIP &middot; <?= (int) $rankingYear ?></h3>
   <?php if (!empty($lheRanking)): ?>
   <ol>
    <?php foreach ($lheRanking as $index => $entry): ?>
