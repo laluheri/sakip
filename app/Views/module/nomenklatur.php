@@ -6,8 +6,8 @@ $link = static function ($params = []) use ($path,$tag,$q,$page) {
 };
 ?>
 <div id="page-head">
-    <div id="page-title"><h1 class="page-header">Master Nomenklatur</h1></div>
-    <ol class="breadcrumb"><li>Master</li><li class="active">Nomenklatur</li></ol>
+    <div id="page-title"><h1 class="page-header">Tambahan Klasifikasi</h1></div>
+    <ol class="breadcrumb"><li>Master</li><li class="active">Tambahan Klasifikasi</li></ol>
 </div>
 <div id="page-content">
 <section class="panel">
@@ -38,47 +38,132 @@ $link = static function ($params = []) use ($path,$tag,$q,$page) {
                             <option value="<?= esc($p->kode_unsur,'attr') ?>"
                                     data-last="<?= esc($p->suggestions['last'],'attr') ?>"
                                     data-next="<?= esc($p->suggestions['next'],'attr') ?>"
-                                    data-gap="<?= esc($p->suggestions['gap'],'attr') ?>"
+                                    data-used="<?= esc(implode(',',$p->usedCodes),'attr') ?>"
                                     <?= ($old['parent'] ?? '') === $p->kode_unsur ? 'selected' : '' ?>><?= esc($p->kode_unsur.' - '.$p->unsur) ?></option>
                         <?php endforeach ?>
                     </select>
                 </div>
-                <div class="form-group">
-                    <label for="nom-code">Kode unsur lengkap</label>
-                    <input class="form-control" type="text" required id="nom-code" name="kode_unsur" maxlength="36"
-                           value="<?= esc($old['kode_unsur'] ?? '', 'attr') ?>" aria-describedby="nom-example">
-                    <small class="help-block" id="nom-example" aria-live="polite">Pilih induk untuk mendapatkan kode otomatis.</small>
-                    <div id="nom-choices">
-                        <button type="button" class="btn btn-sm btn-default" data-kind="next" hidden>Nomor berikutnya</button>
-                        <button type="button" class="btn btn-sm btn-default" data-kind="gap" hidden>Nomor kosong</button>
-                    </div>
+                <p class="help-block" id="nom-hint" aria-live="polite">Pilih induk untuk mengisi kode otomatis.</p>
+                <div id="nom-rows">
+                <?php foreach (($old['rows'] ?? [[]]) as $index => $entry): ?>
+                    <fieldset class="row nom-row" style="border-bottom:1px solid #ddd;margin-bottom:12px">
+                        <div class="col-sm-4 form-group">
+                            <label>Kode unsur <span class="nom-number"><?= $index+1 ?></span></label>
+                            <input class="form-control" required maxlength="36" data-field="kode_unsur"
+                                   name="rows[<?= $index ?>][kode_unsur]" value="<?= esc($entry['kode_unsur'] ?? '', 'attr') ?>">
+                            <button type="button" class="btn btn-link btn-xs" data-action="next">Nomor berikutnya</button>
+                            <button type="button" class="btn btn-link btn-xs" data-action="gap">Nomor kosong</button>
+                        </div>
+                        <div class="col-sm-4 form-group">
+                            <label>Nama <?= $label ?></label>
+                            <textarea required class="form-control" rows="2" data-field="name" name="rows[<?= $index ?>][name]"><?= esc($entry['name'] ?? '') ?></textarea>
+                        </div>
+                        <div class="col-sm-2 form-group">
+                            <label>Status</label>
+                            <select class="form-control" data-field="active" name="rows[<?= $index ?>][active]">
+                                <option value="1">Aktif</option>
+                                <option value="0" <?= ($entry['active'] ?? '1')==='0'?'selected':'' ?>>Nonaktif</option>
+                            </select>
+                        </div>
+                        <div class="col-sm-2 form-group">
+                            <button type="button" class="btn btn-danger btn-sm mar-top" data-action="remove">Hapus</button>
+                        </div>
+                    </fieldset>
+                <?php endforeach ?>
                 </div>
+                <input type="hidden" name="row_count" id="nom-count" value="<?= count($old['rows'] ?? [[]]) ?>">
+                <button type="button" id="nom-add" class="btn btn-primary">+ Tambah Baris</button>
+                <button class="btn btn-success" type="submit">Simpan Semua</button>
                 <script>
                 document.addEventListener('DOMContentLoaded', function () {
-                    const select = document.getElementById('nom-parent');
-                    const input = document.getElementById('nom-code');
-                    const hint = document.getElementById('nom-example');
-                    const buttons = document.querySelectorAll('#nom-choices button');
-                    function suggest(keepInput) {
-                        const codes = select.selectedOptions[0]?.dataset || {};
-                        const suggested = codes.next || codes.gap || '';
-                        if (!keepInput) input.value = suggested;
-                        hint.textContent = !select.value ? 'Pilih induk untuk mendapatkan kode otomatis.'
-                            : (codes.last ? 'Kode terakhir ' + codes.last + '. ' : 'Belum ada kode. ') +
-                              (suggested ? 'Kode dapat diubah sebelum disimpan.' : 'Tidak ada nomor tersedia dalam kelompok ini.');
-                        buttons.forEach(button => {
-                            const kind = button.dataset.kind;
-                            button.hidden = !codes[kind];
-                            button.textContent = (kind === 'next' ? 'Nomor berikutnya ' : 'Nomor kosong ') + (codes[kind] || '');
-                            button.onclick = () => { input.value = codes[kind]; input.focus(); };
+                    const parent = document.getElementById('nom-parent');
+                    const container = document.getElementById('nom-rows');
+                    const add = document.getElementById('nom-add');
+                    const hint = document.getElementById('nom-hint');
+                    const rows = () => Array.from(container.children);
+                    const code = row => row.querySelector('[data-field=kode_unsur]');
+                    const activity = <?= $tag === 'KG' ? 'true' : 'false' ?>;
+                    let used, prefix, width, last, previous;
+                    function candidate(row, gap) {
+                        if (!parent.value) return '';
+                        const taken = new Set(used);
+                        for (const other of rows()) {
+                            const value = code(other).value;
+                            if (other !== row && value.startsWith(prefix)) taken.add(Number(value.slice(prefix.length)));
+                        }
+                        let n = gap ? 1 : last + 1;
+                        while (taken.has(n)) n++;
+                        if (n > (activity ? 99 : 99999) || (gap && n >= last)) return '';
+                        return prefix + String(n).padStart(width,'0');
+                    }
+                    function refresh() {
+                        const all = rows();
+                        document.getElementById('nom-count').value = all.length;
+                        const seen = new Set();
+                        all.forEach((row,i) => {
+                            row.querySelector('.nom-number').textContent = i+1;
+                            row.querySelectorAll('[data-field]').forEach(field => {
+                                field.name = 'rows['+i+']['+field.dataset.field+']';
+                                field.id = 'nom-'+field.dataset.field+'-'+i;
+                                field.parentElement.querySelector('label').htmlFor = field.id;
+                            });
+                            row.querySelector('[data-action=remove]').disabled = all.length === 1;
+                            const input = code(row);
+                            input.setCustomValidity(seen.has(input.value) ? 'Kode sudah dipakai pada baris lain.' : '');
+                            seen.add(input.value);
+                            for (const action of ['gap','next']) {
+                                const button = row.querySelector('[data-action='+action+']');
+                                const value = candidate(row,action==='gap');
+                                button.disabled = !value;
+                                button.title = value;
+                            }
                         });
                     }
-                    suggest(input.value !== '');
-                    if (window.jQuery && jQuery.fn.select2) jQuery(select).select2({width:'100%'}).on('change', () => suggest(false));
-                    else select.addEventListener('change', () => suggest(false));
+                    function changeParent(initial) {
+                        if (!initial && previous === parent.value) return;
+                        previous = parent.value;
+                        const data = parent.selectedOptions[0]?.dataset || {};
+                        const sample = data.next || data.last || '';
+                        prefix = sample.slice(0,sample.lastIndexOf('.')+1);
+                        width = sample.length-prefix.length;
+                        last = Number((data.last || '').slice(prefix.length));
+                        used = new Set((data.used || '').split(',').filter(v => v.startsWith(prefix)).map(v => Number(v.slice(prefix.length))));
+                        hint.textContent = !parent.value ? 'Pilih induk untuk mengisi kode otomatis.' :
+                            (data.last ? 'Kode terakhir '+data.last+'. ' : 'Belum ada kode. ') + 'Kode dapat diubah sebelum disimpan.';
+                        add.disabled = !parent.value;
+                        if (!initial) rows().forEach(row => code(row).value = '');
+                        rows().forEach(row => {
+                            if (!code(row).value) code(row).value = candidate(row,false) || candidate(row,true);
+                        });
+                        refresh();
+                    }
+                    add.onclick = () => {
+                        const row = container.firstElementChild.cloneNode(true);
+                        row.querySelector('textarea').value = '';
+                        row.querySelector('select').value = '1';
+                        code(row).value = candidate(row,false) || candidate(row,true);
+                        container.append(row);
+                        refresh();
+                        row.querySelector('textarea').focus();
+                    };
+                    container.addEventListener('click', e => {
+                        const action = e.target.dataset.action;
+                        if (!action) return;
+                        const row = e.target.closest('.nom-row');
+                        if (action === 'remove') row.remove();
+                        else code(row).value = candidate(row,action==='gap');
+                        refresh();
+                    });
+                    container.addEventListener('input', e => {
+                        if (e.target.dataset.field === 'kode_unsur') refresh();
+                    });
+                    changeParent(true);
+                    if (window.jQuery && jQuery.fn.select2) jQuery(parent).select2({width:'100%'}).on('change',()=>changeParent(false));
+                    else parent.addEventListener('change',()=>changeParent(false));
                 });
                 </script>
             <?php endif ?>
+            <?php if ($edit): ?>
             <div class="form-group">
                 <label for="nom-name">Nama <?= $label ?></label>
                 <textarea class="form-control" id="nom-name" name="name" rows="2" required><?= esc($old['name'] ?? $edit->unsur ?? '') ?></textarea>
@@ -91,6 +176,7 @@ $link = static function ($params = []) use ($path,$tag,$q,$page) {
                 </select>
             </div>
             <button class="btn btn-success" type="submit">Simpan</button>
+            <?php endif ?>
             <a class="btn btn-default" href="<?= $link() ?>">Batal</a>
         </form>
     <?php endif ?>

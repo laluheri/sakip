@@ -64,10 +64,24 @@ class Master extends BaseController
             return $this->response->setStatusCode(400);
         }
         $params = array_intersect_key($fields,array_flip(['tag','q','page']));
+        $items = [$fields];
+        if (($fields['code'] ?? '') === '' && isset($post['rows'])) {
+            if (!is_array($post['rows']) || !is_string($post['row_count'] ?? null)
+                || (string)count($post['rows']) !== $post['row_count']) {
+                return $this->response->setStatusCode(400)->setBody('Baris tidak lengkap. Kurangi jumlah baris dan coba lagi.');
+            }
+            $items = [];
+            foreach ($post['rows'] as $row) {
+                if (!is_array($row) || array_filter($row,'is_array')) return $this->response->setStatusCode(400);
+                $item = array_intersect_key($row,array_flip(['kode_unsur','name','active']));
+                $fields['rows'][] = $item;
+                $items[] = $item + ['tag'=>$fields['tag'], 'parent'=>$fields['parent'] ?? ''];
+            }
+        }
         try {
-            $code = (new NomenklaturModel())->saveItem($fields);
-            $params = ['tag'=>$fields['tag'], 'q'=>$code];
-            $notice = ['success', 'Nomenklatur '.$code.' berhasil disimpan.'];
+            $codes = (new NomenklaturModel())->saveBatch($items);
+            $params = ['tag'=>$fields['tag'], 'q'=>count($codes) === 1 ? $codes[0] : $fields['parent'].'.'];
+            $notice = ['success', count($codes).' data berhasil disimpan. '.implode(', ', $codes)];
         } catch (\Throwable $e) {
             $params['form'] = $fields['code'] ?? '';
             $this->session->setFlashdata('nom_old', $fields);
