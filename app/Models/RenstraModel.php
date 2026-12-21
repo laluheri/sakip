@@ -324,13 +324,14 @@ AND id_unit NOT IN ('P010') AND (id_rpjmd ='".$data['id_detail_renstra']."' OR i
 
     public function kinerjaBulananOpd(array $rows, string $unit, string $year): array
     {
-        $indicators = $parents = $result = [];
+        $indicators = $parents = $missionsByPrefix = $result = [];
         foreach ($rows as $row) {
             $id = $row->id_detail_renstra;
             if ($row->is_indikator == 1) {
                 $indicators[] = $id;
+            } elseif ($row->kategori === 'MS' && $row->kode_urut_full && $row->kategori_unit === 'pemda') {
+                $missionsByPrefix[substr($row->kode_urut_full, 0, 3)][] = $id;
             } elseif (in_array($row->kategori, ['VS','MS'], true)) {
-                // Visi dan misi memakai kelompok awalan kode khusus.
                 $result[$id] = $this->getKinerjaSum([
                     'id_parent'=>$id, 'id_unit'=>$unit, 'kategori'=>$row->kategori,
                     'kode_urut'=>$row->kode_urut_full, 'kategori_unit'=>$row->kategori_unit,
@@ -338,6 +339,23 @@ AND id_unit NOT IN ('P010') AND (id_rpjmd ='".$data['id_detail_renstra']."' OR i
                 ]);
             } else {
                 $parents[] = $id;
+            }
+        }
+        // Misi Pemda memakai SUM lintas OPD per tahun dan tiga karakter awal kode.
+        // Hitung sekali untuk semua misi, tanpa menggabungkan ulang hasil untuk visi.
+        if ($missionsByPrefix) {
+            $totals = $this->db->table('vw_renstra_kinerja v')
+                ->select('LEFT(d.kode_urut,3) AS prefix_code, v.tahun, v.id_semester,
+                          SUM(v.target_renstra) AS target_renstra, SUM(v.realisasi_renstra) AS realisasi_renstra', false)
+                ->join('renstra_detail d','d.id_detail_renstra=v.id_detail_renstra AND d.is_aktif=1','left')
+                ->whereIn('d.kategori', ['IT','IK'])
+                ->where('v.id_semester IS NULL')
+                ->groupBy('v.tahun, prefix_code')
+                ->get()->getResult();
+            foreach ($totals as $item) {
+                $ids = $missionsByPrefix[$item->prefix_code] ?? [];
+                unset($item->prefix_code);
+                foreach ($ids as $id) $result[$id][] = $item;
             }
         }
         if ($indicators) {
