@@ -33,8 +33,55 @@ class NomenklaturModel extends Model
 
     public function parents(string $tag): array
     {
-        return $this->db->table($this->table)->select('kode_unsur,unsur')
+        $parents = $this->db->table($this->table)->select('kode_unsur,unsur')
             ->where(['tag'=>self::TYPES[$tag][1],'is_aktif'=>1])->orderBy('kode_unsur')->get()->getResult();
+        // Kode nonaktif tetap terdaftar dan tidak boleh ditawarkan kembali.
+        $children = $this->db->table($this->table)->select('id_parent,kode_unsur')
+            ->where('tag',$tag)->get()->getResult();
+        $groups = [];
+        foreach ($children as $row) {
+            $groups[$row->id_parent][] = $row->kode_unsur;
+        }
+        foreach ($parents as $parent) {
+            $parent->suggestions = self::suggestCodes($tag, $parent->kode_unsur, $groups[$parent->kode_unsur] ?? []);
+        }
+        return $parents;
+    }
+
+    public static function suggestCodes(string $tag, string $parent, array $codes): array
+    {
+        $prefix = $parent.'.';
+        $width = 1;
+        $limit = 99999;
+        if ($tag === 'KG') {
+            // Pertahankan kelompok kegiatan terakhir, misalnya 2.01 sampai 2.99.
+            $group = null;
+            foreach ($codes as $code) {
+                if (preg_match('/\.([0-9])\.[0-9]{2}$/D', $code, $matches)) {
+                    $group = max($group ?? 0, (int)$matches[1]);
+                }
+            }
+            $prefix .= ($group ?? 2).'.';
+            $width = 2;
+            $limit = 99;
+        }
+        $used = [];
+        foreach ($codes as $code) {
+            if (!str_starts_with($code, $prefix)) continue;
+            $part = substr($code, strlen($prefix));
+            if (!ctype_digit($part)) continue;
+            $used[(int)$part] = $code;
+            $width = max($width, strlen($part));
+        }
+        $last = $used ? max(array_keys($used)) : 0;
+        $format = static fn($n) => $prefix.str_pad((string)$n, $width, '0', STR_PAD_LEFT);
+        $gap = 1;
+        while (isset($used[$gap])) $gap++;
+        return [
+            'last' => $last ? $used[$last] : '',
+            'next' => $last < $limit ? $format($last+1) : '',
+            'gap' => $gap < $last ? $format($gap) : '',
+        ];
     }
 
     public function item(string $tag, string $code)

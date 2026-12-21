@@ -35,7 +35,11 @@ $link = static function ($params = []) use ($path,$tag,$q,$page) {
                     <select id="nom-parent" name="parent" class="form-control" required>
                         <option value="">Pilih <?= $parentLabel ?></option>
                         <?php foreach ($parents as $p): ?>
-                            <option value="<?= esc($p->kode_unsur,'attr') ?>" <?= ($old['parent'] ?? '') === $p->kode_unsur ? 'selected' : '' ?>><?= esc($p->kode_unsur.' - '.$p->unsur) ?></option>
+                            <option value="<?= esc($p->kode_unsur,'attr') ?>"
+                                    data-last="<?= esc($p->suggestions['last'],'attr') ?>"
+                                    data-next="<?= esc($p->suggestions['next'],'attr') ?>"
+                                    data-gap="<?= esc($p->suggestions['gap'],'attr') ?>"
+                                    <?= ($old['parent'] ?? '') === $p->kode_unsur ? 'selected' : '' ?>><?= esc($p->kode_unsur.' - '.$p->unsur) ?></option>
                         <?php endforeach ?>
                     </select>
                 </div>
@@ -43,20 +47,35 @@ $link = static function ($params = []) use ($path,$tag,$q,$page) {
                     <label for="nom-code">Kode unsur lengkap</label>
                     <input class="form-control" type="text" required id="nom-code" name="kode_unsur" maxlength="36"
                            value="<?= esc($old['kode_unsur'] ?? '', 'attr') ?>" aria-describedby="nom-example">
-                    <small id="nom-example">Masukkan kode lengkap termasuk kode induk.</small>
+                    <small class="help-block" id="nom-example" aria-live="polite">Pilih induk untuk mendapatkan kode otomatis.</small>
+                    <div id="nom-choices">
+                        <button type="button" class="btn btn-sm btn-default" data-kind="next" hidden>Nomor berikutnya</button>
+                        <button type="button" class="btn btn-sm btn-default" data-kind="gap" hidden>Nomor kosong</button>
+                    </div>
                 </div>
                 <script>
                 document.addEventListener('DOMContentLoaded', function () {
                     const select = document.getElementById('nom-parent');
-                    function showExample() {
-                        const suffix = '<?= ['PR'=>'04','KG'=>'2.01','SK'=>'0001'][$tag] ?>';
-                        document.getElementById('nom-example').textContent = select.value
-                            ? 'Contoh kode lengkap ' + select.value + '.' + suffix
-                            : 'Masukkan kode lengkap termasuk kode induk.';
+                    const input = document.getElementById('nom-code');
+                    const hint = document.getElementById('nom-example');
+                    const buttons = document.querySelectorAll('#nom-choices button');
+                    function suggest(keepInput) {
+                        const codes = select.selectedOptions[0]?.dataset || {};
+                        const suggested = codes.next || codes.gap || '';
+                        if (!keepInput) input.value = suggested;
+                        hint.textContent = !select.value ? 'Pilih induk untuk mendapatkan kode otomatis.'
+                            : (codes.last ? 'Kode terakhir ' + codes.last + '. ' : 'Belum ada kode. ') +
+                              (suggested ? 'Kode dapat diubah sebelum disimpan.' : 'Tidak ada nomor tersedia dalam kelompok ini.');
+                        buttons.forEach(button => {
+                            const kind = button.dataset.kind;
+                            button.hidden = !codes[kind];
+                            button.textContent = (kind === 'next' ? 'Nomor berikutnya ' : 'Nomor kosong ') + (codes[kind] || '');
+                            button.onclick = () => { input.value = codes[kind]; input.focus(); };
+                        });
                     }
-                    showExample();
-                    select.addEventListener('change',showExample);
-                    if (window.jQuery && jQuery.fn.select2) jQuery(select).select2({width:'100%'}).on('change',showExample);
+                    suggest(input.value !== '');
+                    if (window.jQuery && jQuery.fn.select2) jQuery(select).select2({width:'100%'}).on('change', () => suggest(false));
+                    else select.addEventListener('change', () => suggest(false));
                 });
                 </script>
             <?php endif ?>
