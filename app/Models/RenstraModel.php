@@ -304,6 +304,7 @@ AND id_unit NOT IN ('P010') AND (id_rpjmd ='".$data['id_detail_renstra']."' OR i
         //else $builder->where('renstra_kinerja.bulan IS NULL');
         if(!empty($data['with_semester'])) $builder->where('renstra_kinerja.id_semester IS NOT NULL');
         if(!empty($data['id_detail_renstra']))  $builder->where('renstra_kinerja.id_detail_renstra',$data['id_detail_renstra']);
+        if (!empty($data['detail_ids'])) $builder->whereIn('renstra_kinerja.id_detail_renstra', $data['detail_ids']);
 
         if(!empty($data['tahun'])) $builder->where('renstra_kinerja.tahun',$data['tahun']);
         if(!empty($data['bulan'])) $builder->where('renstra_kinerja.bulan',$data['bulan']);
@@ -319,6 +320,50 @@ AND id_unit NOT IN ('P010') AND (id_rpjmd ='".$data['id_detail_renstra']."' OR i
             $builder->groupBy("renstra_kinerja.id_kinerja_renstra");
             return $builder->get()->getResult();
         }
+    }
+
+    public function kinerjaBulananOpd(array $rows, string $unit, string $year): array
+    {
+        $indicators = $parents = $result = [];
+        foreach ($rows as $row) {
+            $id = $row->id_detail_renstra;
+            if ($row->is_indikator == 1) {
+                $indicators[] = $id;
+            } elseif (in_array($row->kategori, ['VS','MS'], true)) {
+                // Visi dan misi memakai kelompok awalan kode khusus.
+                $result[$id] = $this->getKinerjaSum([
+                    'id_parent'=>$id, 'id_unit'=>$unit, 'kategori'=>$row->kategori,
+                    'kode_urut'=>$row->kode_urut_full, 'kategori_unit'=>$row->kategori_unit,
+                    'tahun'=>$year, 'with_semester'=>1,
+                ]);
+            } else {
+                $parents[] = $id;
+            }
+        }
+        if ($indicators) {
+            foreach ($this->getKinerja(['detail_ids'=>$indicators, 'tahun'=>$year]) as $item) {
+                $result[$item->id_detail_renstra][] = $item;
+            }
+        }
+        if (!$parents) return $result;
+
+        // Pertahankan pengelompokan getKinerjaSum per tahun, bulan, semester dan unit.
+        $totals = $this->db->table('vw_renstra_kinerja v')
+            ->select('d.id_parent, v.tahun, v.id_semester, SUM(v.target_renstra) AS target_renstra,
+                      SUM(v.realisasi_renstra) AS realisasi_renstra')
+            ->join('renstra_detail d', 'd.id_detail_renstra=v.id_detail_renstra')
+            ->join('renstra_detail p', 'p.id_detail_renstra=d.id_parent')
+            ->whereIn('d.id_parent', $parents)
+            ->where(['d.is_aktif'=>1, 'd.id_unit'=>$unit, 'v.id_semester'=>null])
+            ->where("(p.kode_urut IS NULL OR p.urut IS NULL OR d.kode_urut LIKE CONCAT(TRIM(p.kode_urut), '.', TRIM(p.urut), '%'))", null, false)
+            ->groupBy('d.id_parent, v.id_semester, v.bulan, v.tahun, v.id_unit')
+            ->get()->getResult();
+        foreach ($totals as $item) {
+            $id = $item->id_parent;
+            unset($item->id_parent);
+            $result[$id][] = $item;
+        }
+        return $result;
     }
 
     function getKinerjaSum($data=null){

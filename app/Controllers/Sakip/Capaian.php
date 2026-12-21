@@ -222,6 +222,10 @@ class Capaian extends BaseController
 
         if(isset($param['id_unit']) && !empty($param['id_unit'])) {
             $data = $this->renstramodel->getRenstra($param);
+            $monthly = $kategori_unit === 'opd' && !empty($param['with_semester'])
+                && empty($param['bulan']) && empty($param['id_semester']) && empty($param['with_kinerja'])
+                ? $this->renstramodel->kinerjaBulananOpd($data, $param['id_unit'], $_REQUEST['tahun'] ?? '')
+                : null;
             foreach ($data as $key => $item) {
                 if(isset($param['bulan']) && $param['bulan']){
                     if (isset($param['with_semester']) && $param['with_semester']) {
@@ -242,7 +246,9 @@ class Capaian extends BaseController
                     if (isset($param['with_anggaran']) && $param['with_anggaran']) $data[$key]->anggaran = $this->renstramodel->getAnggaran(array("id_detail_renstra" => $item->id_detail_renstra));
                 }else {
                     if (isset($param['with_semester']) && $param['with_semester']) {
-                        if ($item->is_indikator == 1) {
+                        if ($monthly !== null) {
+                            $data[$key]->kinerja = $monthly[$item->id_detail_renstra] ?? [];
+                        } elseif ($item->is_indikator == 1) {
                             $data[$key]->kinerja = $this->renstramodel->getKinerja(array("id_detail_renstra" => $item->id_detail_renstra, 'tahun' => $_REQUEST['tahun']));
                         }
                         else $data[$key]->kinerja = $this->renstramodel->getKinerjaSum(array("id_parent" => $item->id_detail_renstra, "id_unit" => $_REQUEST['id_unit'],
