@@ -23,7 +23,7 @@ class AksesInspektorat implements FilterInterface
         'sakip/progress' => 'bulanan anggaran capaian rekap gridrekap grid_variabel variabel',
         'sakip/laporan' => 'tahunan rpjmd renstra evaluasi grid gridrangking rangking cascading tree_cascading indikator_cascading progress lkjip lkjip_generate lkjip_file dokumen griddokumen pk generate_pk',
         'laporanpublik' => 'unduh unduhdokumen',
-        'module/master' => 'unit gridunit satuan gridsatuan pejabat users setting',
+        'module/master' => 'unit gridunit satuan gridsatuan pejabat users setting nomenklatur',
         'validasirenstraopd' => 'index',
         'validasirealisasi' => 'index',
         'sakip/emonevrpjmd' => 'index renstra',

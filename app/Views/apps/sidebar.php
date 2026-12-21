@@ -323,6 +323,7 @@
                                 <ul class="collapse">
                                     <li><a href="<?php echo base_url('module/master/unit') ?>">Perangkat Daerah</a></li>
                                     <li><a href="<?php echo base_url('module/master/satuan') ?>">Satuan</a></li>
+                                    <li><a href="<?= base_url('module/master/nomenklatur') ?>">Nomenklatur</a></li>
                                     <?php if (\App\Filters\AksesInspektorat::canReadAll()) {
                                         ?>
                                         <li><a href="/module/master/pejabat">Pejabat Penandatangan</a></li>

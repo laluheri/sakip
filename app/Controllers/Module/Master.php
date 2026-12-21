@@ -3,6 +3,7 @@
 namespace App\Controllers\Module;
 use App\Controllers\BaseController;
 use App\Models\MasterModel;
+use App\Models\NomenklaturModel;
 
 class Master extends BaseController
 {
@@ -18,6 +19,62 @@ class Master extends BaseController
         $this->success = array('message' => 'Proses simpan berhasil', 'type' => 'success', 'status' => 'ok');
         $this->delete = array('message' => 'Hapus data berhasil', 'type' => 'success', 'status' => 'ok');
         $this->failed = array('message' => 'Proses simpan gagal', 'type' => 'error', 'status' => false);
+    }
+
+    public function nomenklatur()
+    {
+        if (!\App\Filters\AksesInspektorat::canReadAll()) {
+            return $this->response->setStatusCode(403)->setBody('Akses ditolak.');
+        }
+        $query = $this->request->getGet();
+        $types = NomenklaturModel::TYPES;
+        $tag = is_string($query['tag'] ?? null) && isset($types[$query['tag']]) ? $query['tag'] : 'PR';
+        $admin = (int) $_SESSION['user']->id_role === 1;
+        $q = is_string($query['q'] ?? null) ? trim($query['q']) : '';
+        $page = max(1, (int) ($query['page'] ?? 1));
+        $model = new NomenklaturModel();
+        $data = $model->listing($tag, $q, $page);
+        $data += compact('types','tag','admin','q');
+        $data['user'] = $_SESSION['user'];
+        $data['notice'] = $this->session->getFlashdata('nom_notice');
+        $data['form'] = $admin && isset($query['form']);
+        if ($data['form']) {
+            $this->addPlugins(self::$PLUGINS_SELECT2);
+            $_SESSION['nom_token'] ??= bin2hex(random_bytes(32));
+            $data['token'] = $_SESSION['nom_token'];
+            $code = $query['form'];
+            if (!is_string($code)) return $this->response->setStatusCode(400);
+            $data['edit'] = $code === '' ? null : $model->item($tag,$code);
+            if ($code !== '' && !$data['edit']) return $this->response->setStatusCode(404);
+            $data['parents'] = $code === '' ? $model->parents($tag) : [];
+            $data['old'] = $this->session->getFlashdata('nom_old') ?? [];
+        }
+        $this->show('module/nomenklatur', $data);
+    }
+
+    public function simpan_nomenklatur()
+    {
+        if ((int) $_SESSION['user']->id_role !== 1) return $this->response->setStatusCode(403);
+        if (strtolower($this->request->getMethod()) !== 'post') return $this->response->setStatusCode(405);
+        $post = $this->request->getPost();
+        if (empty($_SESSION['nom_token']) || !is_string($post['token'] ?? null)
+            || !hash_equals($_SESSION['nom_token'], $post['token'])) return $this->response->setStatusCode(403);
+        $fields = array_intersect_key($post,array_flip(['tag','code','parent','kode_unsur','name','active','q','page']));
+        if (array_filter($fields, 'is_array') || !isset(NomenklaturModel::TYPES[$fields['tag'] ?? ''])) {
+            return $this->response->setStatusCode(400);
+        }
+        $params = array_intersect_key($fields,array_flip(['tag','q','page']));
+        try {
+            $code = (new NomenklaturModel())->saveItem($fields);
+            $params = ['tag'=>$fields['tag'], 'q'=>$code];
+            $notice = ['success', 'Nomenklatur '.$code.' berhasil disimpan.'];
+        } catch (\Throwable $e) {
+            $params['form'] = $fields['code'] ?? '';
+            $this->session->setFlashdata('nom_old', $fields);
+            if (!($e instanceof \DomainException)) log_message('error', 'Nomenklatur: '.$e->getMessage());
+            $notice = ['danger', $e instanceof \DomainException ? $e->getMessage() : 'Gagal menyimpan nomenklatur. Periksa kode dan coba kembali.'];
+        }
+        return redirect()->to(base_url('module/master/nomenklatur').'?'.http_build_query($params))->with('nom_notice',$notice);
     }
 
     // Data penandatangan dokumen per tahun, hanya dapat diubah administrator.
