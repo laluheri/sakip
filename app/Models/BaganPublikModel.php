@@ -59,7 +59,7 @@ class BaganPublikModel extends Model
                 'label' => ($row->kategori ?? '') === 'INDIKATOR' ? 'Indikator' : $this->plain($row->jenis ?? 'Simpul'),
                 'title' => $this->plain($row->uraian),
                 'unit' => $this->plain($row->unit ?? ''),
-                'indicators' => preg_split('/\s*\R\s*/u', $this->plain($row->indikator), -1, PREG_SPLIT_NO_EMPTY),
+                'indicators' => preg_split('/\s*\R\s*/u', $this->plain($row->indikator ?? ''), -1, PREG_SPLIT_NO_EMPTY),
                 'category' => $row->kategori ?? '',
                 'code' => isset($row->urut) ? trim($row->kode_urut . '.' . $row->urut, '.') : '',
                 'metrics' => [],
